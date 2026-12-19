@@ -1,40 +1,70 @@
 # Afterclass.
 
-A single-page campus event and club hub for MIT Academy of Engineering, Pune. Built for **Beauty & The Bug · BEAUTY_02**.
+A campus event and club hub for MIT Academy of Engineering, Pune. Built by [Team BlitzHack](https://blitzhack.in) for **Beauty & The Bug · BEAUTY_02**.
 
-![Afterclass campus event discovery screen](screenshots/desktop.png)
+[Watch the walkthrough with sound](screenshots/Afterclass.mp4) · [Desktop ticket demo](screenshots/Afterclass-desktop.mp4) · [Mobile application demo](screenshots/Afterclass-mobile.mp4)
 
-Browse the featured concert and six upcoming activities. Search by event, club or venue, filter by interest, and open any poster for full details. Press `/` to search and `Escape` to dismiss a dialog or clear a search.
+![Afterclass on desktop, with the featured Soundcheck concert and six illustrated event posters](screenshots/desktop.png)
 
-Mark an event as **Interested** to save it. Choose **Register**, enter a name and email, then confirm to get a personalised PNG pass.
+## Try the experience
 
-Find the Drone Club under **Recruitment** or **Tech**, or search by domain. Pick a year and a domain to apply. Applications get a reference and orientation details. Use **My Events** to reopen a pass, review an application, cancel or withdraw.
+1. **Discover an event.** Search by event, club, venue or recruitment domain. Filter by category, or choose **Interested** to save something for later. Open a poster to see its illustration travel into the details while the lettering stays in place.
+2. **Register for Build with AI.** Enter a name and email, then confirm. The Afterclass ticket machine feeds out a personalised pass and stamps it **REGISTERED** in green. **Download pass** saves a PNG with the artwork, attendee, event details, reference, barcode and ink impression.
+3. **Apply to Drone Club.** Find the club under **Recruitment** or **Tech**, then select a year and preferred domain. The machine issues a document stamped **APPLICATION RECEIVED** in blue, with an application reference and orientation details.
+4. **Open My Events.** Revisit a pass or application without replaying the printer. Choose **Keep** to retain it, or confirm cancellation or withdrawal to see the paper cut into strips. An existing **Interested** bookmark stays saved.
 
-All events, seats and counts are samples. Dates are generated locally and saved for each event until its day has passed. This browser saves interests, pass IDs and attendee names, application references, years, domains, appearance, sound, volume and motion preferences. Email stays in memory until reload. No account, backend, calendar integration or real registration is involved. Nothing is sent to clubs or organisers. Downloaded passes are illustrative, and their barcodes have no admission or verification function.
+Registration and cancellation take effect before the animation plays. Tap or click to skip the sequence without changing the result.
 
-## Motion and sound
+[View the printed pass](screenshots/pass.png) · [Open the sample PNG](screenshots/stamped-pass.png) · [View the application receipt](screenshots/confirmation.png)
 
-Open an event to see its illustration travel from the poster to the details. Each of the seven posters has its own movement and sound. Register for a concert to see your pass print. The confirmation effect plays once. Returning to My Events opens the saved pass immediately.
+## Tech stack
 
-Open **Settings** for appearance, sound, volume, a preview and motion. Appearance and motion follow the system by default. Audio uses locally synthesised Web Audio cues at 24% volume and only starts after interaction. No microphone or recording permission is needed. Choose **Reduced** to skip the introduction, poster transitions and print effects. Native keyboard and browser zoom controls remain available.
+Versions match the [npm lockfile](package-lock.json).
 
-[Watch the walkthrough with sound](screenshots/Afterclass.mp4) · [Desktop settings](screenshots/settings.png) · [Mobile settings](screenshots/settings-mobile.png)
-
-[Phone layout](screenshots/mobile.png) · [Event details](screenshots/details.png) · [Registration](screenshots/registration.png) · [Personalised pass](screenshots/pass.png) · [Recruitment](screenshots/recruitment.png) · [Application form](screenshots/application.png) · [Domain picker](screenshots/domains.png) · [Confirmation](screenshots/confirmation.png) · [My Events](screenshots/saved.png) · [No results](screenshots/empty.png) · [Dark mode](screenshots/dark.png)
+| Layer | Technology | How Afterclass uses it |
+| --- | --- | --- |
+| Interface | React 19.3.1, React DOM 19.3.1, TypeScript 7.1.2 in strict mode | [App state and native dialogs](src/main.tsx), [discovery](src/Discovery.tsx), [registration forms](src/RegistrationForm.tsx) and [saved passes](src/EventViews.tsx) |
+| Layout and artwork | CSS Grid, Flexbox, custom properties and inline SVG | [Responsive layouts and themes](src/style.css), [original event illustrations](src/Art.tsx) and [ticket machinery](src/Issuance.tsx) |
+| Motion | Web Animations API and CSS keyframes | [Poster transitions](src/flight.ts) measure the source and destination on screen. [Printing, stamping and shredding](src/issuance.css) use clipped paper layers and timed transforms. |
+| Audio | Web Audio API and a locally hosted MP3 | [Synthesised interaction sounds](src/sound.ts) and an [original Soundcheck loop](public/soundcheck.mp3) share volume and mute controls. |
+| Local data and export | Web Storage, Web Crypto and Canvas 2D | [Event dates, bookings and random references](src/events.ts) stay in the browser. [PNG export](src/download.ts) renders the artwork, fonts and stamp locally. |
+| Typography and icons | Fontsource and Lucide React 1.94.0 | Locally bundled Bricolage Grotesque, DM Sans and Anton, with Lucide controls |
+| Development and testing | Vite 8.4.4, Playwright 1.66.1 and Prettier 3.10.3 | Development server, static production build, [browser regression tests](tests) and formatting |
 
 ## Run locally
 
-Use Node.js 24 and npm.
+Use Node.js 24 and npm. The browser tests also require Google Chrome installed locally.
 
 ```sh
+git clone https://github.com/1nv1sibl3/Beauty-And-The-Bug.git
+cd Beauty-And-The-Bug
 npm ci
 npm run dev
 ```
 
-## Verify
+Open the local URL Vite prints in the terminal.
 
-- `npm run build` type-checks the React and TypeScript app and builds static files in `dist/`.
-- `npm run preview` serves a local production preview after building.
-- `npm test` builds the app and runs Playwright against installed Google Chrome. The tests cover desktop and emulated phone layouts, search, rapid filters, keyboard navigation, saved state, previous passes, registration, downloads, recruitment, withdrawals, motion, continuous backdrop dismissal, interrupted transitions, sound preferences and forced colours. Captures are written to `.preview/`.
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Type-check the app and tests, then build the static site in `dist/`. |
+| `npm run preview` | Serve the production build locally after running the build command. |
+| `npm test` | Build and run the Playwright suite in Chrome. Local captures go to `.preview/`. |
 
-The artwork is drawn with SVG. Fonts are served locally through Fontsource. Interface icons are from Lucide.
+The 45 tests cover desktop and emulated mobile layouts, search and filters, keyboard navigation, form validation, saved state, downloads, poster transitions, [ticket issuance and cancellation](tests/issuance.spec.ts), reduced motion and sound preferences. To host the app on a static server, publish the contents of `dist/`.
+
+## Sound, motion and controls
+
+- Hover over the **Soundcheck** card or open its details to hear the music. It fades out when you leave the card or close the details. Some browsers require a click or tap before audio can play.
+- **Settings** includes appearance, music and effects, a volume slider and a sound preview. The default volume is 24%. Appearance and motion follow the system by default.
+- Choose **Reduced** to skip the introduction, poster flights, printing and shredding. The final stamp remains on the receipt.
+- Press `/` to search. Press `Escape` to clear a search or dismiss a dialog. Zoomed dialogs support scrolling without a visible scrollbar in standard colour modes.
+
+## Demo data and privacy
+
+Events, seats and counts are illustrative. Dates are generated locally and refresh after the event day passes. Saved registrations and applications belong to a specific event date.
+
+This frontend-only demo stores interests, attendee names, pass and application references, study years, domains and preferences in the current browser. Email stays in memory until reload. Clearing site data removes local records. Nothing is submitted to clubs or organisers, and the sample barcodes have no admission or verification function.
+
+## More screenshots
+
+[Mobile](screenshots/mobile.png) · [Laptop](screenshots/laptop.png) · [Event details](screenshots/details.png) · [Registration](screenshots/registration.png) · [Recruitment](screenshots/recruitment.png) · [Application form](screenshots/application.png) · [Domain picker](screenshots/domains.png) · [My Events](screenshots/saved.png) · [No results](screenshots/empty.png) · [Dark mode](screenshots/dark.png) · [Desktop settings](screenshots/settings.png) · [Mobile settings](screenshots/settings-mobile.png)
