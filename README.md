@@ -8,6 +8,8 @@ A campus event and club hub for MIT Academy of Engineering, Pune. Built by [Team
 
 ## Try the experience
 
+Choose **Demo** in the navbar (the play icon on mobile) to watch three videos or browse 16 screenshots. Media loads when you open the viewer.
+
 1. **Discover an event.** Search by event, club, venue or recruitment domain. Filter by category, or choose **Interested** to save something for later. Open a poster to see its illustration travel into the details while the lettering stays in place.
 2. **Register for Build with AI.** Enter a name and email, then confirm. The Afterclass ticket machine feeds out a personalised pass and stamps it **REGISTERED** in green. **Download pass** saves a PNG with the artwork, attendee, event details, reference, barcode and ink impression.
 3. **Apply to Drone Club.** Find the club under **Recruitment** or **Tech**, then select a year and preferred domain. The machine issues a document stamped **APPLICATION RECEIVED** in blue, with an application reference and orientation details.
@@ -50,7 +52,7 @@ Open the local URL Vite prints in the terminal.
 | `npm run preview` | Serve the production build locally after running the build command. |
 | `npm test` | Build and run the Playwright suite in Chrome. Local captures go to `.preview/`. |
 
-The 45 tests cover desktop and emulated mobile layouts, search and filters, keyboard navigation, form validation, saved state, downloads, poster transitions, [ticket issuance and cancellation](tests/issuance.spec.ts), reduced motion and sound preferences. To host the app on a static server, publish the contents of `dist/`.
+The 47 tests cover the demo viewer, desktop and emulated mobile layouts, search and filters, keyboard navigation, form validation, saved state, downloads, poster transitions, [ticket issuance and cancellation](tests/issuance.spec.ts), reduced motion and sound preferences. To host the app on a static server, publish the contents of `dist/`.
 
 ## Sound, motion and controls
 

@@ -24,6 +24,7 @@ import {
   type Contact,
   type Submission,
 } from "./RegistrationForm";
+import { Demo } from "./Demo";
 import { Header, Settings, usePreferences } from "./Preferences";
 import { audio } from "./sound";
 import { Shredder } from "./Issuance";
@@ -33,6 +34,7 @@ import "./motion.css";
 
 type Overlay =
   | { kind: "mine" }
+  | { kind: "demo" }
   | { kind: "shred"; event: CampusEvent; booking: Booking }
   | { kind: "settings" }
   | {
@@ -324,6 +326,13 @@ function App() {
   }
   function content() {
     if (!overlay) return null;
+    if (overlay.kind === "demo")
+      return (
+        <Demo
+          muted={preferences.prefs.muted}
+          volume={preferences.prefs.volume}
+        />
+      );
     if (overlay.kind === "settings") return <Settings {...preferences} />;
     if (overlay.kind === "mine")
       return (
@@ -437,6 +446,10 @@ function App() {
       <Header
         {...preferences}
         mine={mine}
+        demo={() => {
+          audio.play("open");
+          setOverlay({ kind: "demo" });
+        }}
         settings={() => {
           audio.play("switch");
           setOverlay({ kind: "settings" });

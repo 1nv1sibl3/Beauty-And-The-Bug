@@ -1,0 +1,301 @@
+.nav .demoButton {
+  font-size: 0.9rem;
+  font-weight: 680;
+  height: 40px;
+  gap: 7px;
+  padding: 0 12px;
+  margin-right: 6px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+}
+.nav .demoButton svg {
+  width: 18px;
+  height: 18px;
+}
+.nav .demoButton:is(:hover, [aria-expanded="true"]) {
+  color: var(--black);
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+dialog.demo {
+  width: min(840px, 94vw);
+}
+.demoGallery {
+  padding: 18px 22px 21px;
+}
+.demoHead,
+.demoHead div,
+.demoCaption,
+.demoRail,
+.demoRail span {
+  display: flex;
+  align-items: center;
+}
+.demoHead {
+  gap: 20px;
+  margin: 0 46px 15px 0;
+}
+.demoHead h2 {
+  font-size: 1.75rem;
+  margin: 0;
+}
+.demoHead div {
+  gap: 2px;
+  border-radius: 12px;
+  background: var(--wash);
+  padding: 4px;
+}
+.demoHead button {
+  font-weight: 650;
+  font-size: 0.875rem;
+  border-radius: 9px;
+  padding: 8px 15px;
+  color: var(--muted);
+}
+.demoHead [aria-pressed="true"] {
+  background: var(--yellow);
+  color: var(--black);
+}
+.demoStage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  background: #171714;
+  border-radius: 14px;
+  height: min(44.8vw, 51dvh, 448px);
+  min-height: 147px;
+}
+.demoStage.still {
+  background: var(--wash);
+}
+.demoStage :is(video, a, img, .playDemo) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.demoStage a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+.demoStage.still svg {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+  background: #191917c9;
+  border-radius: 50%;
+}
+.demoStage :focus-visible {
+  outline-offset: -4px;
+}
+.demoStage .playDemo {
+  background: #12110e33;
+  border-radius: 0;
+}
+.demoStage .playDemo span {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 7vw, 70px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--black);
+  box-shadow: 0 6px 20px #16151542;
+}
+.demoStage .playDemo:hover span {
+  background: #ffe76e;
+}
+.demoCaption {
+  gap: 8px;
+  padding: 11px 0;
+}
+.demoCaption h3 {
+  margin: 0 auto 0 0;
+  font-size: 1.29rem;
+}
+.demoCaption span {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.demoCaption .round {
+  border: 1px solid var(--line);
+  width: 38px;
+  height: 38px;
+}
+.demoCaption .round:hover {
+  background: var(--wash);
+}
+.demoCaption svg {
+  width: 18px;
+}
+.demoRail {
+  gap: 10px;
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 3px;
+  margin: -3px;
+  scrollbar-width: thin;
+}
+.demoRail button {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--wash);
+  height: clamp(56px, 11dvh, 102px);
+  border: 3px solid transparent;
+}
+.demoRail.stills button {
+  flex: 0 0 auto;
+  aspect-ratio: 1.55;
+}
+.demoRail button[aria-pressed="true"] {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.demoRail button:focus-visible {
+  outline-offset: -4px;
+}
+.demoRail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.demoRail [data-image="confirmation"] img {
+  object-position: 50% 33%;
+}
+.demoRail [data-image="pass"] img {
+  transform: scale(1.6);
+  transform-origin: 50% 17%;
+}
+.demoRail span {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  background: #171714eb;
+  color: white;
+  padding: 3px 7px;
+  border-radius: 6px;
+  gap: 4px;
+}
+@media (max-width: 950px) {
+  .nav .demoButton {
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .nav .demoButton span {
+    display: none;
+  }
+  .nav .demoButton svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-width: 650px) {
+  dialog.demo {
+    width: 100%;
+  }
+  .demoGallery {
+    padding: 15px 14px max(19px, env(safe-area-inset-bottom));
+  }
+  .demoHead {
+    gap: 12px;
+    margin: 0 45px 14px 0;
+  }
+  .demoHead h2 {
+    font-size: 1.4rem;
+  }
+  .demoHead button {
+    font-size: 0.8rem;
+    padding: 8px 10px;
+  }
+  .demoCaption h3 {
+    font-size: 1.09rem;
+  }
+  .demoRail {
+    gap: 6px;
+  }
+  .demoRail button {
+    height: clamp(54px, 16vw, 86px);
+  }
+  .demoStage {
+    height: min(53dvh, 56vw);
+  }
+  .demoStage.still,
+  .demoStage:has(video.portrait) {
+    height: min(52dvh, 510px);
+  }
+  .nav .demoButton svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (max-width: 460px) {
+  .nav .mine svg {
+    display: none;
+  }
+  .nav .utilities {
+    margin-left: 3px;
+  }
+  .nav .utilities button {
+    width: 35px;
+  }
+  .nav .home .brand {
+    font-size: 1.35rem;
+    gap: 4px;
+  }
+  .nav .home .brand img {
+    width: 23px;
+    height: 23px;
+  }
+}
+@media (max-width: 380px) {
+  .nav .home .brand {
+    font-size: 1.24rem;
+  }
+  .nav nav button.mine {
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+  .demoHead {
+    gap: 7px;
+  }
+  .demoHead button {
+    padding: 9px 6px;
+  }
+  .demoCaption {
+    gap: 5px;
+  }
+  .demoCaption span {
+    font-size: 0.76rem;
+    margin: 0;
+  }
+  .demoCaption h3 {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 335px) {
+  .demoHead h2 {
+    font-size: 1.2rem;
+  }
+  .nav .utilities button {
+    width: 32px;
+  }
+}

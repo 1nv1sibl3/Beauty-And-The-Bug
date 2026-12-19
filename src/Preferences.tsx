@@ -3,6 +3,7 @@ import {
   MapPin,
   Ticket,
   Compass,
+  CirclePlay,
   Volume2,
   VolumeX,
   Settings2,
@@ -77,6 +78,7 @@ function Speaker({ silent }: { silent: boolean }) {
 }
 export function Header({
   mine,
+  demo,
   settings,
   active,
   count,
@@ -85,6 +87,7 @@ export function Header({
   reduced,
 }: SettingsProps & {
   mine: () => void;
+  demo: () => void;
   settings: () => void;
   active?: string;
   count: number;
@@ -136,6 +139,17 @@ export function Header({
             </button>
           </nav>
           <div className="utilities">
+            <button
+              className="demoButton"
+              aria-label="Demo"
+              aria-haspopup="dialog"
+              aria-expanded={active === "demo"}
+              title="Demo"
+              onClick={demo}
+            >
+              <CirclePlay />
+              <span>Demo</span>
+            </button>
             <button
               aria-label={muted ? "Unmute sound" : "Mute sound"}
               className="round sound"
