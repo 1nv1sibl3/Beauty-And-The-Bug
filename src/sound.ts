@@ -11,12 +11,20 @@ type Cue =
   | "print"
   | "apply"
   | "download"
+  | "shred"
   | "invalid";
 const rate = 44100;
 function render(cue: Cue) {
   const buffer = new AudioBuffer({
     numberOfChannels: 1,
-    length: Math.ceil(rate * (cue === "print" ? 1.08 : 0.63)),
+    length: Math.ceil(
+      rate *
+        (cue === "print" || cue === "apply"
+          ? 1.8
+          : cue === "shred"
+            ? 1.18
+            : 0.63),
+    ),
     sampleRate: rate,
   });
   const data = buffer.getChannelData(0);
@@ -168,24 +176,66 @@ function render(cue: Cue) {
       body(0, 89, 0.14, 186);
       texture(0, 50, 0.21, 0.16);
       break;
-    case "apply":
-      paper(0, 250, 0.18);
-      texture(363, 85, 0.42, 0.24);
-      body(368, 108, 0.24, 129);
-      latch(400, 0.46);
-      break;
-    case "print":
-      latch(0, 0.58);
-      paper(141, 388, 0.24);
-      for (let i = 0; i < 8; i++) {
-        texture(175 + i * 36, 27, 0.11, 0.23);
-        body(174 + i * 36, 39, 0.049, 262, 0.12);
+    case "shred": {
+      latch(0, 0.7);
+      body(135, 125, 0.16, 128);
+      let phase = 0;
+      layer(173, 771, (t) => {
+        phase += (2 * Math.PI * (64 + 20 * Math.sin(t * Math.PI))) / rate;
+        return (
+          Math.min(1, t * 12, (1 - t) * 8) *
+          (0.08 * Math.sin(phase) + 0.036 * Math.sin(phase * 2.07))
+        );
+      });
+      for (let i = 0; i < 26; i++) {
+        texture(198 + i * 26, 49, 0.25 + (i % 3) * 0.04, 0.27);
+        body(196 + i * 26, 34, 0.06, 185 + (i % 4) * 27);
       }
-      texture(503, 128, 0.27, 0.31);
-      body(640, 82, 0.12, 188);
-      body(681, 380, 0.103, 784, 0);
-      body(720, 333, 0.06, 1175, 0);
+      paper(251, 590, 0.38);
+      paper(799, 335, 0.26);
+      latch(895, 0.73);
       break;
+    }
+    case "apply":
+    case "print": {
+      // Latch, pinch rollers, cutter, then the rubber face hits at 1.37 s.
+      const form = cue === "apply";
+      latch(0, 0.62);
+      latch(202, 0.85);
+      body(215, 145, 0.14, 117);
+      texture(254, 93, 0.19, 0.34, true);
+      let phase = 0;
+      layer(346, 716, (t) => {
+        const speed = Math.min(1, t * 10, (1 - t) * 8);
+        phase +=
+          (2 * Math.PI * (63 + speed * 54 + 3 * Math.sin(31 * t))) / rate;
+        return (
+          speed * (0.035 * Math.sin(phase) + 0.013 * Math.sin(phase * 3.1))
+        );
+      });
+      for (let i = 0; i < 3; i++) {
+        const at = 380 + i * 159;
+        paper(at, 159, 0.29);
+        latch(at + 130, 0.38);
+      }
+      paper(849, 214, 0.25);
+      for (let i = 0; i < 30; i++) {
+        texture(370 + i * 23, 22, 0.105, 0.37);
+      }
+      texture(1060, 96, 0.49, 0.58);
+      body(1069, 84, 0.17, 244);
+      latch(1088, 1.2);
+      paper(1100, 138, 0.25);
+      texture(1370, 114, 0.52, 0.28);
+      body(1370, 198, 0.46, form ? 123 : 107, 0.53);
+      body(1372, 69, 0.18, 277);
+      latch(1393, 0.81);
+      texture(1450, 46, 0.2, 0.4);
+      body(1490, 300, 0.095, 659.25, 0);
+      body(1491, 139, 0.028, 1324, 0);
+      body(1546, 254, 0.075, form ? 880 : 987.77, 0);
+      break;
+    }
   }
   return buffer;
 }

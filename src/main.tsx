@@ -26,12 +26,14 @@ import {
 } from "./RegistrationForm";
 import { Header, Settings, usePreferences } from "./Preferences";
 import { audio } from "./sound";
+import { Shredder } from "./Issuance";
 import { fly, type Flight } from "./flight";
 import "./style.css";
 import "./motion.css";
 
 type Overlay =
   | { kind: "mine" }
+  | { kind: "shred"; event: CampusEvent; booking: Booking }
   | { kind: "settings" }
   | {
       kind: "details" | "form" | "confirm" | "ticket" | "cancel";
@@ -119,18 +121,41 @@ function App() {
     ? overlay.kind === "details" && overlay.event.id === "sound"
     : overSoundcheck;
   useLayoutEffect(() => audio.preview(previewing), [previewing]);
+  useEffect(() => {
+    if (!reduced && overlay?.kind === "form")
+      return audio.prepare([
+        overlay.event.id === "recruit" ? "apply" : "print",
+      ]);
+    if (!reduced && overlay?.kind === "cancel") return audio.prepare(["shred"]);
+  }, [overlay, reduced]);
   const [notice, setNotice] = useState("");
   const [visible, showNotice] = useState(false);
   const [printing, setPrinting] = useState(false);
-  useEffect(() => {
-    if (!printing) return;
-    if (overlay?.kind !== "confirm" || reduced) {
+  const [issuing, setIssuing] = useState(false);
+  const issuingNow = issuing && overlay?.kind === "confirm" && !reduced;
+  useLayoutEffect(() => {
+    if (!issuingNow) {
       setPrinting(false);
+      setIssuing(false);
       return;
     }
-    const timer = setTimeout(() => setPrinting(false), 230);
-    return () => clearTimeout(timer);
-  }, [printing, overlay, reduced]);
+    const cue = overlay.event.id === "recruit" ? "apply" : "print";
+    audio.play(cue);
+    function finish() {
+      setPrinting(false);
+      setIssuing(false);
+    }
+    const timer = setTimeout(finish, 1800);
+    window.addEventListener("pagehide", finish);
+    document.addEventListener("visibilitychange", finish);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", finish);
+      document.removeEventListener("visibilitychange", finish);
+      audio.cancel(cue);
+    };
+  }, [issuingNow, overlay]);
+
   const [memoryOnly, setMemoryOnly] = useState(false);
   const contact = useRef<Contact>({ name: "", email: "" });
   const dialog = useRef<HTMLDialogElement>(null);
@@ -247,7 +272,7 @@ function App() {
     audio.play("open");
     setOverlay({ kind: "mine" });
   }
-  async function close(after?: () => void) {
+  async function close() {
     const el = dialog.current!;
     if (closing.current) return;
     closing.current = true;
@@ -285,11 +310,17 @@ function App() {
       ?.closest("article")
       ?.querySelector<HTMLElement>(".cover");
     trigger?.focus({ preventScroll: true });
-    if (after && fallback) fallback.focus({ preventScroll: true });
+    if (overlay?.kind === "shred" && fallback)
+      fallback.focus({ preventScroll: true });
     origin.current = null;
     closing.current = false;
     setOverlay(null);
-    after?.();
+    if (overlay?.kind === "shred")
+      setNotice(
+        overlay.booking.application
+          ? "Application withdrawn"
+          : "Registration cancelled",
+      );
   }
   function content() {
     if (!overlay) return null;
@@ -302,11 +333,20 @@ function App() {
           memoryOnly={memoryOnly}
         />
       );
+    if (overlay.kind === "shred")
+      return (
+        <Shredder
+          event={overlay.event}
+          booking={overlay.booking}
+          finish={close}
+          reduced={reduced}
+        />
+      );
     const { event, kind } = overlay;
     const actions = props(event, saved[event.id]);
     const { booking } = actions;
     function submit(data: Submission) {
-      if (completed(booking) || closing.current) return;
+      if (completed(latest.current[event.id] ?? {}) || closing.current) return;
       const el = dialog.current!;
       if (!reduced) {
         const form = el.querySelector("form")!.getBoundingClientRect();
@@ -318,8 +358,8 @@ function App() {
         }))
           el.style.setProperty("--form-" + key, value + "px");
         setPrinting(true);
-      }
-      audio.play(data.application ? "apply" : "print");
+        setIssuing(true);
+      } else audio.play("save");
       if (data.application) {
         update(event, {
           application: { ...data.application, ref: reference("DC") },
@@ -345,26 +385,24 @@ function App() {
         <Cancel
           event={event}
           keep={() => setOverlay({ kind: "ticket", event })}
-          remove={() =>
-            close(() => {
-              update(event, {
-                pass: undefined,
-                attendee: undefined,
-                application: undefined,
-              });
-              setNotice(
-                booking.application
-                  ? "Application withdrawn"
-                  : "Registration cancelled",
-              );
-            })
-          }
+          remove={() => {
+            if (closing.current || !completed(latest.current[event.id] ?? {}))
+              return;
+            // Only the paper keeps a snapshot. The cancellation is already final.
+            update(event, {
+              pass: undefined,
+              attendee: undefined,
+              application: undefined,
+            });
+            setOverlay({ kind: "shred", event, booking });
+          }}
         />
       );
     const controls = {
       event,
       booking,
       fresh: kind === "confirm",
+      issuing: issuingNow,
       mine,
       close: () => close(),
       cancel: () => setOverlay({ kind: "cancel", event }),
@@ -433,7 +471,11 @@ function App() {
             />
           </svg>
           Made by{" "}
-          <a href="https://blitzhack.in" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://blitzhack.in"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Team BlitzHack
           </a>
         </span>
@@ -449,6 +491,10 @@ function App() {
       </div>
       <dialog
         ref={dialog}
+        data-issuing={issuingNow ? "" : undefined}
+        onAnimationEnd={(e) => {
+          if (e.animationName === "formOut") setPrinting(false);
+        }}
         className={overlay?.kind === "mine" ? "drawer" : overlay?.kind}
         aria-labelledby="dialog-title"
         onCancel={(e) => {
@@ -476,6 +522,17 @@ function App() {
             <X />
           </button>
           {content()}
+          {issuingNow && (
+            <button
+              className="skipPrint"
+              onClick={() => {
+                setPrinting(false);
+                setIssuing(false);
+              }}
+            >
+              <span>Skip</span>
+            </button>
+          )}
         </div>
       </dialog>
     </div>

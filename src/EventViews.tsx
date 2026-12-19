@@ -1,3 +1,4 @@
+import { Ink, Paper } from "./Issuance";
 import { audio } from "./sound";
 import { useState } from "react";
 import {
@@ -115,11 +116,20 @@ type Receipt = {
   event: CampusEvent;
   booking: Booking;
   fresh: boolean;
+  issuing: boolean;
   mine: () => void;
   close: () => void;
   cancel: () => void;
 };
-export function Pass({ event, booking, fresh, mine, close, cancel }: Receipt) {
+export function Pass({
+  event,
+  booking,
+  fresh,
+  issuing,
+  mine,
+  close,
+  cancel,
+}: Receipt) {
   const [state, setState] = useState<"idle" | "working" | "error" | "done">(
     "idle",
   );
@@ -138,22 +148,22 @@ export function Pass({ event, booking, fresh, mine, close, cancel }: Receipt) {
   const first = attendee?.split(" ")[0];
   return (
     <div className="passScreen scrollArea">
-      <h2 id="dialog-title">
-        {fresh
-          ? first && first.length <= 16
-            ? "You’re in, " + first + "!"
-            : "You’re in!"
-          : "Your event pass"}
-      </h2>
-      <p>{fresh ? "Your pass is ready." : "Saved in My Events"}</p>
-      <div className="ticketPass">
+      <div className="receiptHeading">
+        <h2 id="dialog-title">
+          {fresh
+            ? first && first.length <= 16
+              ? "You’re in, " + first + "!"
+              : "You’re in!"
+            : "Your event pass"}
+        </h2>
+        <p>{fresh ? "Your pass is ready." : "Saved in My Events"}</p>
+      </div>
+      <Paper issuing={issuing}>
         <Poster event={event} />
         <div className="passInfo">
           <div className="ticketHead">
             <Brand />
-            <span className="registered">
-              <Check /> Registered
-            </span>
+            <Ink issuing={issuing} />
           </div>
           <h3>{event.title}</h3>
           <p>{event.club}</p>
@@ -173,7 +183,7 @@ export function Pass({ event, booking, fresh, mine, close, cancel }: Receipt) {
           <div className="barcode" />
           <b>{pass}</b>
         </div>
-      </div>
+      </Paper>
       <p className="fine">Saved on this device only.</p>
       {state === "error" && (
         <p role="alert">Couldn’t download. Try again or take a screenshot.</p>
@@ -207,45 +217,54 @@ export function Application({
   event,
   booking,
   fresh,
+  issuing,
   mine,
   close,
   cancel,
 }: Receipt) {
   const a = booking.application!;
   return (
-    <div className="scrollArea">
-      <Poster event={event} />
-      <div className="sheetBody application">
+    <div className="scrollArea passScreen application">
+      <div className="receiptHeading">
         <h2 id="dialog-title">
           {fresh ? "Application saved" : "Your application"}
         </h2>
         <p>Your Drone Club application is saved in My Events.</p>
-        <dl>
-          <dt>Preferred domain</dt>
-          <dd>{a.domain}</dd>
-          <dt>Year of study</dt>
-          <dd>{a.year}</dd>
-          <dt>Orientation</dt>
-          <dd>
-            {day(event)} · {event.time}
-            <br />
-            {event.venue}
-          </dd>
-          <dt>Application reference</dt>
-          <dd className="reference">
-            <Check />
-            {a.ref}
-          </dd>
-        </dl>
-        <p className="fine">Saved on this device only.</p>
-        <div className="actions">
-          <button className="btn secondary" onClick={fresh ? mine : cancel}>
-            {fresh ? "View My Events" : "Withdraw application"}
-          </button>
-          <button className="btn primary" onClick={close}>
-            Done
-          </button>
+      </div>
+      <Paper issuing={issuing}>
+        <Poster event={event} />
+        <div className="passInfo">
+          <div className="ticketHead">
+            <Brand />
+            <Ink application issuing={issuing} />
+          </div>
+          <dl>
+            <dt>Preferred domain</dt>
+            <dd>{a.domain}</dd>
+            <dt>Year of study</dt>
+            <dd>{a.year}</dd>
+            <dt>Orientation</dt>
+            <dd>
+              {day(event)} · {event.time}
+              <br />
+              {event.venue}
+            </dd>
+            <dt>Application reference</dt>
+            <dd className="reference">
+              <Check />
+              {a.ref}
+            </dd>
+          </dl>
         </div>
+      </Paper>
+      <p className="fine">Saved on this device only.</p>
+      <div className="actions">
+        <button className="btn secondary" onClick={fresh ? mine : cancel}>
+          {fresh ? "View My Events" : "Withdraw application"}
+        </button>
+        <button className="btn primary" onClick={close}>
+          Done
+        </button>
       </div>
     </div>
   );

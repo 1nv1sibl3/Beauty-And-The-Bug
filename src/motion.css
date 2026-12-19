@@ -115,7 +115,7 @@ dialog.drawer[open].leaving {
 dialog.leaving::backdrop {
   animation: backdropOut 160ms ease-in both;
 }
-dialog:not([data-entry]) .panel > :not(.close, form[inert]) {
+dialog:not([data-entry], .confirm) .panel > :not(.close, form[inert]) {
   animation: step 0.17s var(--settle);
 }
 @media (hover: hover) {
@@ -510,12 +510,12 @@ dialog.confirm .panel > form[inert] {
   background: var(--surface);
   border-radius: inherit;
   z-index: 2;
-  animation: formOut 0.225s ease-in both;
+  animation: formOut 0.3s ease-in-out both;
   pointer-events: none;
 }
 @keyframes formOut {
   0%,
-  38% {
+  47% {
     opacity: 1;
   }
   100% {
@@ -530,10 +530,18 @@ dialog.confirm .panel > form[inert] {
   width: 24px;
   height: 24px;
   display: block;
+  animation: clickCheck 0.19s ease-out;
 }
-.confirm form[inert] .primary path,
+@keyframes clickCheck {
+  from {
+    transform: scale(0.64) rotate(-12deg);
+  }
+  64% {
+    transform: scale(1.12);
+  }
+}
 .downloaded path {
-  animation: checkStroke 0.18s ease-out;
+  animation: checkStroke 0.13s ease-out;
 }
 @keyframes checkStroke {
   from {
@@ -544,105 +552,6 @@ dialog.confirm .panel > form[inert] {
     stroke-dasharray: 26;
     stroke-dashoffset: 0;
   }
-}
-.confirm .passScreen {
-  position: relative;
-}
-.confirm .passScreen:before {
-  content: "";
-  position: absolute;
-  margin-top: 70px;
-  z-index: 1;
-  left: 5%;
-  right: 5%;
-  height: 7px;
-  background: var(--ink);
-  border-radius: 12px;
-  opacity: 0;
-  animation: slot 0.45s 0.105s var(--settle);
-}
-@keyframes slot {
-  0% {
-    opacity: 0;
-    scale: 0.22 1;
-  }
-  26%,
-  76% {
-    opacity: 0.8;
-    scale: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.confirm .ticketPass {
-  animation: print 0.53s 0.18s cubic-bezier(0.26, 0.7, 0.28, 1) backwards;
-}
-@keyframes print {
-  from {
-    clip-path: inset(0 0 100% round 14px);
-    translate: 0 -9px;
-  }
-  75% {
-    clip-path: inset(0 0 4% round 14px);
-    translate: 0 4px;
-  }
-  to {
-    clip-path: inset(0 0 0 round 14px);
-    translate: 0 0;
-  }
-}
-.confirm .passStub {
-  transform-origin: top;
-  animation: tear 0.25s 0.51s var(--settle) backwards;
-}
-.confirm .passStub .barcode {
-  animation: barcode 0.225s 0.58s steps(14) backwards;
-}
-@keyframes barcode {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-.confirm .attendee {
-  animation: settle 0.24s 0.42s backwards;
-}
-.confirm .registered,
-.confirm .reference {
-  animation: seal 0.28s 0.625s var(--settle) backwards;
-}
-@keyframes seal {
-  from {
-    opacity: 0;
-    scale: 1.5;
-    translate: 0 -6px;
-  }
-  42% {
-    opacity: 1;
-    scale: 0.94;
-  }
-  70% {
-    scale: 1.04;
-  }
-  to {
-    scale: 1;
-  }
-}
-.confirm :is(.actions, .fine, .done) {
-  animation: settle 0.22s 0.72s var(--settle) backwards;
-}
-.confirm .application dl {
-  animation: feed 0.34s 0.065s var(--settle) backwards;
-}
-.confirm .application .reference {
-  animation-delay: 0.36s;
-  transform-origin: left;
-}
-.confirm .application :is(.actions, .fine) {
-  animation-delay: 0.49s;
 }
 .working {
   animation: rotate 0.7s linear 4;
@@ -683,25 +592,11 @@ dialog:not(.leaving).settings {
   }
 }
 
-dialog.confirm:not(.leaving) .panel > .scrollArea {
-  animation: receiptIn 0.22s ease-out both;
-}
-@keyframes receiptIn {
-  from {
-    opacity: 0;
-  }
-  55% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 dialog.confirm form[inert] {
   border-radius: 20px;
   overflow: hidden;
 }
-dialog.confirm:not(.leaving) {
+dialog.confirm[data-issuing]:not(.leaving) {
   animation: expandForm 0.28s var(--settle);
 }
 @keyframes expandForm {

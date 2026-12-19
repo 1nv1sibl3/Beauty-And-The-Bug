@@ -632,7 +632,7 @@ export function EmptyArt({ saved = false }: { saved?: boolean }) {
     </svg>
   );
 }
-const art = {
+export const art = {
   recruit: Recruit,
   build: Build,
   pixel: Pixel,

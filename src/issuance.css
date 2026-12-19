@@ -1,0 +1,478 @@
+/* The receipt keeps its final dimensions from the first frame. */
+.receiptHeading {
+  min-height: 82px;
+  padding-bottom: 15px;
+}
+.press {
+  position: relative;
+  margin-inline: auto;
+  max-width: min(426px, max(272px, 74dvh));
+}
+.passScreen .ticketHead {
+  min-height: 36px;
+}
+.passScreen .passInfo {
+  padding-top: 12px;
+}
+.inkBox {
+  position: relative;
+  flex: none;
+  width: 35%;
+  max-width: 145px;
+  rotate: -5deg;
+  color: #13643d;
+}
+.blueInk {
+  color: #2159a0;
+  width: 42%;
+  max-width: 176px;
+  rotate: -4deg;
+}
+.dark .inkBox {
+  color: #72dfab;
+}
+.dark .blueInk {
+  color: #8fbcff;
+}
+.imprint {
+  display: block;
+  width: 100%;
+}
+.application .ticketPass {
+  padding-bottom: 16px;
+}
+.application .passInfo dl {
+  margin: 12px 0 0;
+  padding: 0;
+  background: none;
+}
+.application .passInfo dt {
+  border-top: 1px dashed var(--line);
+  padding-top: 9px;
+}
+.application .reference {
+  color: #2159a0;
+}
+.dark .application .reference {
+  color: #8fbcff;
+}
+.passScreen.application {
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.passScreen.application .actions {
+  margin-top: 0;
+}
+@media (max-width: 390px), (max-height: 455px) {
+  .application .ticketHead {
+    gap: 4px;
+  }
+  .application .ticketHead .brand {
+    font-size: 1rem;
+  }
+  .application .ticketHead .brand img {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-height: 790px) {
+  .application .passInfo dt {
+    padding-top: 6px;
+  }
+  .application .passInfo dd:not(:last-child) {
+    margin-bottom: 6px;
+  }
+  .receiptHeading {
+    padding-bottom: 10px;
+  }
+  .passScreen .fine {
+    margin: 8px 0 12px;
+  }
+}
+@media (max-height: 430px) {
+  .receiptHeading {
+    min-height: 64px;
+  }
+  .receiptHeading h2 {
+    font-size: 1.4rem;
+  }
+  .passScreen .ticketHead .brand {
+    font-size: 1rem;
+    gap: 4px;
+  }
+  .passScreen .passInfo {
+    padding-inline: 12px;
+  }
+}
+.skipPrint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  border-radius: inherit;
+}
+.skipPrint span {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  padding: 7px 12px;
+  border-radius: 18px;
+  font: 650 0.8rem DM;
+  background: var(--paper);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  animation: skipCue 1.6s both;
+}
+.skipPrint:focus-visible {
+  outline-offset: -5px;
+}
+.skipPrint:focus-visible span {
+  animation: none;
+}
+@keyframes skipCue {
+  0%,
+  14%,
+  100% {
+    opacity: 0;
+  }
+  24%,
+  89% {
+    opacity: 1;
+  }
+}
+
+/* Grip, feed, shear, strike. Timings are mirrored in sound.ts. */
+[data-issuing] .passScreen {
+  overflow: hidden;
+}
+[data-issuing] .receiptHeading,
+[data-issuing] .passScreen > :is(.fine, .actions, .done) {
+  animation: receiptReady 0.24s 1.47s var(--settle) both;
+}
+@keyframes receiptReady {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+}
+.confirm form[inert] .primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--black);
+  animation: keyPress 0.21s ease-out;
+}
+@keyframes keyPress {
+  32% {
+    transform: translateY(2px) scale(0.975);
+  }
+}
+.dispenser {
+  position: absolute;
+  width: 110%;
+  left: -5%;
+  bottom: 100%;
+  translate: 0 10.91%;
+  filter: drop-shadow(0 5px 5px #100e0b40);
+  animation:
+    engage 0.26s 0.1s var(--settle) backwards,
+    retract 0.22s 1.095s ease-in both;
+}
+@keyframes engage {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes retract {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+.pilot {
+  animation: readyLight 0.08s 0.28s both;
+}
+@keyframes readyLight {
+  to {
+    fill: #aaff83;
+    filter: drop-shadow(0 0 3px #91ff52);
+  }
+}
+.rollerBand {
+  animation: rollerTurn 0.048s 0.345s 15 linear;
+}
+@keyframes rollerTurn {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(12px);
+  }
+}
+[data-issuing] .paperSlot {
+  position: relative;
+  animation: releasePaper 0.175s 1.065s ease-out both;
+}
+@keyframes releasePaper {
+  from {
+    clip-path: inset(0 -32px -32px);
+    transform: translateY(0);
+  }
+  52% {
+    transform: translateY(7px);
+  }
+  to {
+    clip-path: inset(-32px);
+    transform: translateY(0);
+  }
+}
+[data-issuing] .paperSlot::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  background: linear-gradient(#0709098f, transparent);
+  animation: contactShadow 0.71s 0.365s both;
+}
+@keyframes contactShadow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  9%,
+  96% {
+    opacity: 1;
+  }
+}
+[data-issuing] .ticketPass {
+  animation:
+    paperFeed 0.69s 0.375s linear backwards,
+    impressionKick 0.17s 1.37s ease-out;
+}
+@keyframes paperFeed {
+  0% {
+    transform: translateY(calc(-100% - 15px));
+    animation-timing-function: ease-in;
+  }
+  15% {
+    transform: translateY(-89%);
+  }
+  29% {
+    transform: translateY(-70%);
+  }
+  32% {
+    transform: translateY(-69%);
+  }
+  52% {
+    transform: translateY(-44%);
+  }
+  55% {
+    transform: translateY(-43%);
+  }
+  75% {
+    transform: translateY(-18%);
+  }
+  78% {
+    transform: translateY(-17%);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+[data-issuing] .passStub {
+  transform-origin: center top;
+  animation: paperLip 0.69s 0.375s ease-out backwards;
+}
+@keyframes paperLip {
+  from {
+    transform: perspective(280px) rotateX(-9deg);
+  }
+  65% {
+    transform: perspective(280px) rotateX(-3deg);
+  }
+  to {
+    transform: perspective(280px) rotateX(0);
+  }
+}
+.stampTool {
+  position: absolute;
+  width: 109%;
+  left: -4.5%;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  animation: strike 0.5s 1.11s backwards;
+  filter: drop-shadow(0 4px 2px #18130d44);
+}
+@keyframes strike {
+  0% {
+    transform: translate(135%, -108%) rotate(17deg);
+    visibility: hidden;
+  }
+  1% {
+    transform: translate(135%, -108%) rotate(17deg);
+    visibility: visible;
+    animation-timing-function: cubic-bezier(0.21, 0.69, 0.38, 1);
+  }
+  32% {
+    transform: translate(6%, -32%) rotate(4deg);
+    animation-timing-function: cubic-bezier(0.56, 0, 0.88, 0.41);
+  }
+  52% {
+    transform: translate(0, 0);
+  }
+  58% {
+    transform: translate(0, 2px) scale(1.018, 0.93);
+  }
+  67% {
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.43, 0.04, 0.72, 0.4);
+  }
+  99% {
+    transform: translate(145%, -119%) rotate(14deg);
+    visibility: visible;
+  }
+  100% {
+    transform: translate(145%, -119%) rotate(14deg);
+    visibility: hidden;
+  }
+}
+[data-issuing] .inkBox::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background: radial-gradient(ellipse, #251a0d69, transparent 72%);
+  animation: toolShadow 0.5s 1.11s both;
+}
+@keyframes toolShadow {
+  0%,
+  18%,
+  93%,
+  100% {
+    opacity: 0;
+  }
+  52%,
+  67% {
+    opacity: 1;
+  }
+}
+[data-issuing] .imprint {
+  animation: inkContact 0.5s 1.11s steps(1, end) both;
+}
+@keyframes inkContact {
+  0% {
+    visibility: hidden;
+  }
+  52%,
+  100% {
+    visibility: visible;
+  }
+}
+@keyframes impressionKick {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: translateY(2px) rotate(0.16deg);
+  }
+}
+
+.shredBody {
+  padding: 27px 24px 0;
+  overflow: hidden;
+  text-align: center;
+}
+.shredBody h2 {
+  font-size: clamp(1.15rem, 4vw, 1.6rem);
+  margin: 0 28px 8px;
+}
+.shredStage {
+  position: relative;
+  width: min(100%, 68dvh);
+  margin: auto;
+}
+.shredArt {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 4px #17130d26);
+}
+.shredStage .dispenser {
+  left: 0;
+  width: 100%;
+  top: 40%;
+  bottom: auto;
+  translate: none;
+  animation: cutterIn 0.19s var(--settle) backwards;
+}
+.shredStage .rollerBand {
+  animation: rollerTurn 0.038s 0.21s 19 linear;
+}
+.shredStage .pilot {
+  animation: cutting 0.63s 0.19s both;
+}
+@keyframes cutting {
+  from,
+  to {
+    fill: #ff9e32;
+  }
+}
+@keyframes cutterIn {
+  from {
+    transform: translateY(25%);
+    opacity: 0;
+  }
+}
+.intoBlades {
+  animation: intoBlades 0.68s 0.19s linear both;
+}
+@keyframes intoBlades {
+  from {
+    transform: translateY(4px);
+  }
+  to {
+    transform: translateY(272px);
+  }
+}
+.strips {
+  animation: outOfBlades 0.95s 0.19s linear both;
+}
+@keyframes outOfBlades {
+  0% {
+    transform: translateY(-264px);
+  }
+  72% {
+    transform: translateY(4px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(263px);
+  }
+}
+.ribbon {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: cutStrip 0.8s 0.3s ease-in both;
+}
+@keyframes cutStrip {
+  0% {
+    transform: rotate(0);
+  }
+  67% {
+    transform: rotate(var(--curl));
+  }
+  100% {
+    transform: translateY(var(--fall)) rotate(calc(var(--curl) * 2.4));
+  }
+}

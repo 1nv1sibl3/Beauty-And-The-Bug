@@ -948,7 +948,7 @@ dialog .btn {
   box-shadow: 0 4px 20px #0001;
   border-radius: 16px;
   text-align: left;
-  margin: 22px 0 10px;
+  margin: 0;
 }
 
 .passInfo {
@@ -956,9 +956,6 @@ dialog .btn {
 }
 .passInfo h3 {
   margin: 6px 0 2px;
-}
-.passInfo .registered {
-  font-size: 0.875rem;
 }
 .passStub {
   position: relative;
@@ -1604,9 +1601,6 @@ button:disabled {
   .ticketHead .brand {
     font-size: 1.125rem;
   }
-  .ticketHead .registered {
-    font-size: 0.75rem;
-  }
   .availability {
     font-size: 0.8125rem;
   }
@@ -1656,9 +1650,7 @@ button:disabled {
   .passScreen {
     padding-block: 18px 4px;
   }
-  .ticketPass {
-    margin-top: 14px;
-  }
+
   .passInfo {
     padding-top: 14px;
   }
@@ -2227,31 +2219,6 @@ dialog.settings {
 }
 .reference svg {
   width: 18px;
-}
-.ticketHead .registered {
-  border: 1.5px solid currentColor;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-size: 0.73rem;
-  padding: 3px 7px;
-  border-radius: 5px;
-  gap: 3px;
-  rotate: -3deg;
-}
-.ticketHead .registered svg {
-  width: 15px;
-  height: 15px;
-}
-@media (max-width: 370px) {
-  .ticketHead .registered {
-    font-size: 0.65rem;
-    padding: 3px 5px;
-  }
-}
-@media (max-width: 340px) {
-  .ticketHead .registered svg {
-    display: none;
-  }
 }
 .field input,
 .field select {

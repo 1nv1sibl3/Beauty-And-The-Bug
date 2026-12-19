@@ -13,13 +13,29 @@ export async function downloadTicket(
   const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
   style.textContent = `@font-face{font-family:Anton;src:url("${anton}")}svg{font-family:Anton}`;
   artwork.prepend(style);
+  const ink = document
+    .querySelector(".ticketPass .imprint")!
+    .cloneNode(true) as SVGSVGElement;
+  ink.setAttribute("color", "#13643d");
+  ink.setAttribute("width", "600");
+  ink.setAttribute("height", "156");
+  ink.prepend(style.cloneNode(true));
+  const impression = new Image();
+  impression.src =
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(new XMLSerializer().serializeToString(ink));
   const mark = new Image();
   mark.src = import.meta.env.BASE_URL + "mark.svg";
   const img = new Image();
   img.src =
     "data:image/svg+xml;charset=utf-8," +
     encodeURIComponent(new XMLSerializer().serializeToString(artwork));
-  await Promise.all([img.decode(), mark.decode(), document.fonts.ready]);
+  await Promise.all([
+    img.decode(),
+    mark.decode(),
+    impression.decode(),
+    document.fonts.ready,
+  ]);
   const canvas = document.createElement("canvas");
   canvas.width = 1440;
   const c = canvas.getContext("2d")!;
@@ -53,9 +69,11 @@ export async function downloadTicket(
   c.fillStyle = "#181816";
   c.font = "800 22px Bricolage";
   c.fillText("Afterclass.", 61, 255);
-  c.fillStyle = "#126040";
-  c.font = "bold 14px DM";
-  c.fillText("REGISTERED", 355, 254);
+  c.save();
+  c.translate(380, 249);
+  c.rotate(-Math.PI / 36);
+  c.drawImage(impression, -70, -18.2, 140, 36.4);
+  c.restore();
   c.fillStyle = "#161615";
   c.font = "800 36px Bricolage";
   c.fillText(event.title, 28, 300);

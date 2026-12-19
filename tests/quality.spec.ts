@@ -285,7 +285,7 @@ test("poster feedback is scoped and finite, then settled for the pass", async ({
     await el.evaluate((n) =>
       n
         .getAnimations({ subtree: true })
-        .every((a) => Number(a.effect?.getComputedTiming().endTime) <= 1100),
+        .every((a) => Number(a.effect?.getComputedTiming().endTime) <= 1800),
     ),
   ).toBe(true);
 });

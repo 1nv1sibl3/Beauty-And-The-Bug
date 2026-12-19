@@ -170,7 +170,9 @@ export function RegistrationForm({
         </button>
         <button className="btn primary" type="submit">
           {printing ? (
-            <Check />
+            <>
+              <Check /> {recruit ? "Received" : "Confirmed"}
+            </>
           ) : (
             <>
               {recruit ? "Submit application" : "Confirm registration"}
