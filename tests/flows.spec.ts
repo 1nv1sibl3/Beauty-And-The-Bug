@@ -1,3 +1,4 @@
+import { fillContact } from "./helpers";
 import { test, expect } from "@playwright/test";
 for (const [width, height] of [
   [1366, 768],
@@ -87,7 +88,7 @@ for (const [width, height] of [
       await dialog
         .getByRole("button", { name: "Register", exact: true })
         .click();
-      await button("Use sample details").click();
+      await fillContact(page);
       await expect(page.getByLabel("Full name")).toHaveValue("Aarav Sharma");
       await page.screenshot({ path: ".preview/form" + width + ".png" });
       await button("Confirm registration").click();
@@ -152,13 +153,13 @@ for (const [width, height] of [
       await btn("Apply now").click();
       await btn("Submit application").click();
       await expect(dialog.getByRole("alert")).toHaveCount(4);
-      await btn("Use sample details").click();
+      await fillContact(page);
       await page
         .getByLabel("Preferred domain")
         .selectOption({ label: "Flight Operations" });
       await page.screenshot({ path: ".preview/apply" + width + ".png" });
       await btn("Submit application").click();
-      await expect(dialog).toContainText("Application submitted!");
+      await expect(dialog).toContainText("Application saved");
       await expect(dialog).toContainText("Flight Operations");
       await expect(dialog).not.toContainText("Download pass");
       await page.screenshot({ path: ".preview/applied" + width + ".png" });
@@ -184,17 +185,18 @@ for (const [width, height] of [
       );
     });
     test("featured pass and theme persist", async ({ page }) => {
-      await page.getByRole("button", { name: "Use dark theme" }).click();
+      await page.getByRole("button", { name: "Settings" }).click();
+      await page.getByText("Dark", { exact: true }).click();
       await page.reload();
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await expect(page.getByLabel("Use light theme")).toBeVisible();
+      await expect(page.locator(".app")).toHaveClass(/dark/);
       await page.screenshot({ path: ".preview/dark" + width + ".png" });
       await page
         .getByRole("button", { name: "Interested in Pixel Perfect" })
         .click();
       await page.getByRole("button", { name: "Register", exact: true }).click();
       await expect(page.getByRole("dialog")).toContainText("Soundcheck");
-      await page.getByText("Use sample details").click();
+      await fillContact(page);
       await page.getByText("Confirm registration").click();
       const download = page.waitForEvent("download", { timeout: 6000 });
       await page.getByRole("button", { name: "Download pass" }).click();

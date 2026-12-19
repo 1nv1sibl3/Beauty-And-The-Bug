@@ -1,11 +1,16 @@
-import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
-import { MapPin, Moon, Sun, Ticket, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   events,
   featured,
   getSaved,
-  read,
   write,
   completed,
   reference,
@@ -19,24 +24,71 @@ import {
   type Contact,
   type Submission,
 } from "./RegistrationForm";
+import { Header, Settings, usePreferences } from "./Preferences";
+import { audio } from "./sound";
+import { fly, type Flight } from "./flight";
 import "./style.css";
 import "./motion.css";
 
 type Overlay =
   | { kind: "mine" }
+  | { kind: "settings" }
   | {
       kind: "details" | "form" | "confirm" | "ticket" | "cancel";
       event: CampusEvent;
     };
 function App() {
-  const [dark, setDark] = useState(() => read("theme") === "dark");
+  const preferences = usePreferences();
+  const { dark, reduced } = preferences;
+  const [intro, setIntro] = useState(!reduced);
+  useEffect(() => {
+    if (!intro) return;
+    if (reduced) {
+      setIntro(false);
+      return;
+    }
+    const t = setTimeout(() => setIntro(false), 1100);
+    return () => clearTimeout(t);
+  }, [reduced, intro]);
+  useEffect(() => {
+    const pause = () => {
+      if (document.hidden) audio.pause();
+    };
+    document.addEventListener("visibilitychange", pause);
+    window.addEventListener("pagehide", pause);
+    return () => {
+      audio.dispose();
+      document.removeEventListener("visibilitychange", pause);
+      window.removeEventListener("pagehide", pause);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (reduced) {
+      flight.current?.cancel();
+      if (dialog.current?.open) dialog.current.dataset.instant = "";
+    }
+  }, [reduced]);
   const [saved, setSaved] = useState(() => getSaved(events));
+  const latest = useRef(saved);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [notice, setNotice] = useState("");
+  const [visible, showNotice] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    if (overlay?.kind !== "confirm" || reduced) {
+      setPrinting(false);
+      return;
+    }
+    const timer = setTimeout(() => setPrinting(false), 230);
+    return () => clearTimeout(timer);
+  }, [printing, overlay, reduced]);
   const [memoryOnly, setMemoryOnly] = useState(false);
   const contact = useRef<Contact>({ name: "", email: "" });
   const dialog = useRef<HTMLDialogElement>(null);
   const closing = useRef(false);
+  const flight = useRef<Flight | undefined>(undefined);
+  const origin = useRef<HTMLElement | null>(null);
   const myEvents = events
     .filter((e) => saved[e.id]?.interested || completed(saved[e.id] ?? {}))
     .sort((a, b) => +a.date - +b.date);
@@ -47,9 +99,33 @@ function App() {
       el.close();
       return;
     }
-    if (!el.open) el.showModal();
+    delete el.dataset.arrived;
+    const opening = !el.open;
+    if (opening) {
+      origin.current = document.activeElement as HTMLElement;
+      el.dataset.entry = overlay.kind;
+      el.toggleAttribute("data-instant", el.closest(".reduced") !== null);
+      showNotice(false);
+      el.showModal();
+    } else delete el.dataset.entry;
     el.querySelector<HTMLElement>(".close")?.focus({ preventScroll: true });
-    el.querySelector(".scrollArea")?.scrollTo(0, 0);
+    el.querySelector(".scrollArea:not(form[inert] *)")?.scrollTo(0, 0);
+    el.querySelector(".panel")?.scrollTo(0, 0);
+    if (opening && overlay.kind === "details") {
+      const enter = fly(el, origin.current, overlay.event);
+      if (enter) {
+        flight.current = enter;
+        void enter.finished.then(() => {
+          if (flight.current === enter) flight.current = undefined;
+        });
+        return () => {
+          if (flight.current === enter) {
+            enter.cancel();
+            flight.current = undefined;
+          }
+        };
+      }
+    }
   }, [overlay]);
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -71,69 +147,128 @@ function App() {
     };
   }, [overlay]);
   useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 2200);
+    if (!notice || dialog.current?.open) return;
+    showNotice(true);
+    const timer = setTimeout(() => showNotice(false), 2300);
     return () => clearTimeout(timer);
-  }, [notice]);
+  }, [notice, saved]);
 
-  function update(event: CampusEvent, change: Booking) {
+  const update = useCallback((event: CampusEvent, change: Booking) => {
+    const saved = latest.current;
     const next = {
       ...saved,
       [event.id]: { ...saved[event.id], ...change, day: +event.date },
     };
+    latest.current = next;
     setSaved(next);
     setMemoryOnly(!write("saved", JSON.stringify(next)));
-  }
-  function props(event: CampusEvent): EventProps {
-    const booking = saved[event.id] ?? {};
-    return {
-      event,
-      booking,
-      details: () => setOverlay({ kind: "details", event }),
-      toggle: () => {
-        update(event, { interested: !booking.interested });
-        if (!overlay)
-          setNotice(
-            !booking.interested
-              ? "Added to My Events"
-              : completed(booking)
-                ? "Interest removed"
-                : "Removed from My Events",
-          );
-      },
-      register: () =>
-        setOverlay({ kind: completed(booking) ? "ticket" : "form", event }),
-    };
-  }
+  }, []);
+  const props = useCallback(
+    (event: CampusEvent, booking: Booking = {}): EventProps => {
+      return {
+        event,
+        booking,
+        details: () => {
+          audio.play("open");
+          setOverlay({ kind: "details", event });
+        },
+        toggle: () => {
+          audio.play(booking.interested ? "remove" : "save");
+          update(event, { interested: !booking.interested });
+          if (!dialog.current?.open)
+            setNotice(
+              !booking.interested
+                ? "Added to My Events"
+                : completed(booking)
+                  ? "Interest removed"
+                  : "Removed from My Events",
+            );
+        },
+        register: () => {
+          audio.play("tap");
+          setOverlay({ kind: completed(booking) ? "ticket" : "form", event });
+        },
+      };
+    },
+    [update],
+  );
   function mine() {
+    audio.play("open");
     setOverlay({ kind: "mine" });
   }
   async function close(after?: () => void) {
     const el = dialog.current!;
     if (closing.current) return;
     closing.current = true;
+    audio.play("close");
+    // Preserve the exact composited state if Escape interrupts the entrance.
+    const style = getComputedStyle(el);
+    el.style.setProperty("--exit-opacity", style.opacity);
+    el.style.setProperty("--exit-transform", style.transform);
+    el.style.setProperty("--shade", getComputedStyle(el, "::backdrop").opacity);
+    const travel =
+      flight.current?.rewind() ??
+      (overlay?.kind === "details" && el.dataset.entry === "details"
+        ? fly(el, origin.current, overlay.event, true)?.finished
+        : undefined);
+    if (travel) el.dataset.travelling = "";
     el.classList.add("leaving");
-    await Promise.allSettled(el.getAnimations().map((a) => a.finished));
+    await Promise.allSettled([
+      travel,
+      ...el
+        .getAnimations({ subtree: true })
+        .filter(
+          (a) =>
+            a instanceof CSSAnimation &&
+            ["dismiss", "slideOut", "backdropOut"].includes(a.animationName),
+        )
+        .map((a) => a.finished),
+    ]);
+    el.close();
+    delete el.dataset.travelling;
     el.classList.remove("leaving");
+    for (const name of ["--shade", "--exit-opacity", "--exit-transform"])
+      el.style.removeProperty(name);
+    const trigger = origin.current;
+    const fallback = trigger
+      ?.closest("article")
+      ?.querySelector<HTMLElement>(".cover");
+    trigger?.focus({ preventScroll: true });
+    if (after && fallback) fallback.focus({ preventScroll: true });
+    origin.current = null;
     closing.current = false;
     setOverlay(null);
     after?.();
   }
   function content() {
     if (!overlay) return null;
+    if (overlay.kind === "settings") return <Settings {...preferences} />;
     if (overlay.kind === "mine")
       return (
         <MyEvents
-          items={myEvents.map(props)}
+          items={myEvents.map((e) => props(e, saved[e.id]))}
           close={() => close()}
           memoryOnly={memoryOnly}
         />
       );
     const { event, kind } = overlay;
-    const actions = props(event);
+    const actions = props(event, saved[event.id]);
     const { booking } = actions;
     function submit(data: Submission) {
-      if (completed(booking)) return;
+      if (completed(booking) || closing.current) return;
+      const el = dialog.current!;
+      if (!reduced) {
+        const form = el.querySelector("form")!.getBoundingClientRect();
+        for (const [key, value] of Object.entries({
+          top: form.top,
+          left: form.left,
+          width: form.width,
+          height: form.height,
+        }))
+          el.style.setProperty("--form-" + key, value + "px");
+        setPrinting(true);
+      }
+      audio.play(data.application ? "apply" : "print");
       if (data.application) {
         update(event, {
           application: { ...data.application, ref: reference("DC") },
@@ -144,15 +279,16 @@ function App() {
       setOverlay({ kind: "confirm", event });
     }
     if (kind === "details") return <Detail {...actions} />;
-    if (kind === "form")
-      return (
-        <RegistrationForm
-          event={event}
-          contact={contact}
-          onSubmit={submit}
-          back={actions.details}
-        />
-      );
+    const form = (kind === "form" || (kind === "confirm" && printing)) && (
+      <RegistrationForm
+        printing={kind === "confirm"}
+        event={event}
+        contact={contact}
+        onSubmit={submit}
+        back={actions.details}
+      />
+    );
+    if (kind === "form") return <>{form}</>;
     if (kind === "cancel")
       return (
         <Cancel
@@ -182,37 +318,43 @@ function App() {
       close: () => close(),
       cancel: () => setOverlay({ kind: "cancel", event }),
     };
-    return event.id === "recruit" ? (
-      <Application {...controls} />
-    ) : (
-      <Pass {...controls} />
+    return (
+      <>
+        {form}
+        {event.id === "recruit" ? (
+          <Application {...controls} />
+        ) : (
+          <Pass {...controls} />
+        )}
+      </>
     );
   }
   return (
-    <div className={"app" + (dark ? " dark" : "")}>
-      <header>
-        <div className="wrap nav">
-          <Brand />
-          <span className="campus">
-            <MapPin />
-            MITAOE, Pune
-          </span>
-          <button
-            className="round theme"
-            aria-label={dark ? "Use light theme" : "Use dark theme"}
-            onClick={() => {
-              write("theme", dark ? "light" : "dark");
-              setDark(!dark);
-            }}
-          >
-            {dark ? <Sun /> : <Moon />}
-          </button>
-          <button className="mine" onClick={mine}>
-            <Ticket />
-            My Events{myEvents.length > 0 && <b>{myEvents.length}</b>}
-          </button>
-        </div>
-      </header>
+    <div
+      className={
+        "app" +
+        (dark ? " dark" : "") +
+        (reduced ? " reduced" : "") +
+        (intro ? " intro" : "")
+      }
+      onClickCapture={(e) => {
+        if (intro) setIntro(false);
+        if (!dialog.current?.open) {
+          const button = (e.target as Element).closest("button");
+          if (button) button.focus({ preventScroll: true });
+        }
+      }}
+    >
+      <Header
+        {...preferences}
+        mine={mine}
+        settings={() => {
+          audio.play("tap");
+          setOverlay({ kind: "settings" });
+        }}
+        active={overlay?.kind}
+        count={myEvents.length}
+      />
 
       <main className="wrap">
         {memoryOnly && (
@@ -220,8 +362,8 @@ function App() {
             Storage unavailable. Changes last until you reload.
           </p>
         )}
-        <Featured {...props(featured)} />
-        <Discovery props={props} />
+        <Featured {...props(featured, saved[featured.id])} />
+        <Discovery props={props} saved={saved} />
       </main>
       <footer className="wrap">
         <Brand />
@@ -229,7 +371,7 @@ function App() {
       </footer>
       <div
         role="status"
-        className={"toast" + (notice && !overlay ? " show" : "")}
+        className={"toast" + (visible && !overlay ? " show" : "")}
       >
         {notice}
       </div>
@@ -245,7 +387,15 @@ function App() {
           if (e.target === e.currentTarget) close();
         }}
       >
-        <div className="panel" key={overlay?.kind}>
+        <div
+          className="panel"
+          onClickCapture={(e) => {
+            if (closing.current) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
+        >
           <button
             className="round close"
             aria-label="Close"

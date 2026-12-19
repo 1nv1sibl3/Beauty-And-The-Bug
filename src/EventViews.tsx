@@ -1,3 +1,4 @@
+import { audio } from "./sound";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -5,6 +6,7 @@ import {
   ChevronRight,
   Clock3,
   Download,
+  LoaderCircle,
   MapPin,
   Ticket,
   UsersRound,
@@ -31,8 +33,16 @@ export function Detail({ event, booking, toggle, register }: EventProps) {
   const registered = count(event, booking);
   return (
     <>
+      <div className="paper" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className={"spread " + event.id}
+        style={{ backgroundColor: event.color }}
+      />
       <div className="scrollArea">
-        <Poster event={event} />
+        <div className="artSlot">
+          <Poster event={event} />
+        </div>
         <div
           className={
             "sheetBody" + (event.id === "recruit" ? " recruiting" : "")
@@ -126,6 +136,7 @@ export function Pass({ event, booking, fresh, mine, close, cancel }: Receipt) {
       const { downloadTicket } = await import("./download");
       await downloadTicket(event, pass!, attendee);
       setState("done");
+      audio.play("download");
     } catch {
       setState("error");
     }
@@ -169,7 +180,7 @@ export function Pass({ event, booking, fresh, mine, close, cancel }: Receipt) {
           <b>{pass}</b>
         </div>
       </div>
-      <p className="fine">Demo pass · No campus registration was submitted.</p>
+      <p className="fine">Saved on this device only.</p>
       {state === "error" && (
         <p role="alert">Couldn’t download. Try again or take a screenshot.</p>
       )}
@@ -182,7 +193,14 @@ export function Pass({ event, booking, fresh, mine, close, cancel }: Receipt) {
           onClick={download}
           disabled={state === "working"}
         >
-          {state === "done" ? <Check /> : <Download />}Download pass
+          {state === "done" ? (
+            <Check className="downloaded" />
+          ) : state === "working" ? (
+            <LoaderCircle className="working" />
+          ) : (
+            <Download />
+          )}
+          Download pass
         </button>
       </div>
       <button className="done" onClick={close}>
@@ -205,7 +223,7 @@ export function Application({
       <Poster event={event} />
       <div className="sheetBody application">
         <h2 id="dialog-title">
-          {fresh ? "Application submitted!" : "Your application"}
+          {fresh ? "Application saved" : "Your application"}
         </h2>
         <p>Your Drone Club application is saved in My Events.</p>
         <dl>
@@ -220,11 +238,12 @@ export function Application({
             {event.venue}
           </dd>
           <dt>Application reference</dt>
-          <dd>{a.ref}</dd>
+          <dd className="reference">
+            <Check />
+            {a.ref}
+          </dd>
         </dl>
-        <p className="fine">
-          Demo application · No information was sent to the club.
-        </p>
+        <p className="fine">Saved on this device only.</p>
         <div className="actions">
           <button className="btn secondary" onClick={fresh ? mine : cancel}>
             {fresh ? "View My Events" : "Withdraw application"}

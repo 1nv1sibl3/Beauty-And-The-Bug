@@ -1,3 +1,4 @@
+import { audio } from "./sound";
 import { memo, useEffect, useRef, useState } from "react";
 import {
   Bookmark,
@@ -23,6 +24,7 @@ import {
   matches,
   type Category,
   type Booking,
+  type Saved,
   type CampusEvent,
 } from "./events";
 import { RecordArt, Poster, EmptyArt } from "./Art";
@@ -35,7 +37,7 @@ export function Brand() {
         height="36"
         alt=""
       />
-      Afterclass.
+      <span>Afterclass.</span>
     </span>
   );
 }
@@ -190,13 +192,15 @@ const month = new Intl.DateTimeFormat("en-US", { month: "short" });
 const Card = memo(function Card({
   event,
   resolve,
+  entry,
   hidden,
 }: {
   event: CampusEvent;
-  resolve: (event: CampusEvent) => EventProps;
+  resolve: (event: CampusEvent, booking?: Booking) => EventProps;
   hidden: boolean;
+  entry?: Booking;
 }) {
-  const { booking, details, toggle, register } = resolve(event);
+  const { booking, details, toggle, register } = resolve(event, entry);
   const recruit = event.id === "recruit";
   const date = recruit ? deadline(event) : event.date;
   const open = +date > Date.now();
@@ -224,7 +228,7 @@ const Card = memo(function Card({
           <button className="cover" aria-label={name} onClick={details}>
             {recruit
               ? booking.application
-                ? "Application submitted"
+                ? "Application saved"
                 : open
                   ? "Applications open"
                   : "Applications closed"
@@ -251,10 +255,40 @@ const Card = memo(function Card({
   );
 });
 
-export function Discovery({
+function slide(button: HTMLButtonElement) {
+  const old = button.parentElement?.querySelector("[aria-pressed=true]");
+  if (
+    !old ||
+    button.closest(".reduced") ||
+    !button.animate ||
+    !window.KeyframeEffect ||
+    !("pseudoElement" in KeyframeEffect.prototype)
+  )
+    return;
+  const a = old.getBoundingClientRect(),
+    b = button.getBoundingClientRect();
+  if (Math.abs(a.top - b.top) > 1) return;
+  const dx = a.left - b.left + (a.width - b.width) / 2;
+  button.animate(
+    [
+      {
+        transform: "translateX(" + dx + "px) scaleX(" + a.width / b.width + ")",
+      },
+      { transform: "none" },
+    ],
+    {
+      duration: 230,
+      easing: "cubic-bezier(.2,.8,.23,1)",
+      pseudoElement: "::after",
+    },
+  );
+}
+export const Discovery = memo(function Discovery({
   props,
+  saved,
 }: {
-  props: (event: CampusEvent) => EventProps;
+  saved: Saved;
+  props: (event: CampusEvent, booking?: Booking) => EventProps;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category>("All");
@@ -327,7 +361,13 @@ export function Discovery({
             <button
               key={c}
               aria-pressed={category === c}
-              onClick={() => setCategory(c)}
+              onClick={(e) => {
+                if (category !== c) {
+                  slide(e.currentTarget);
+                  audio.play("tick");
+                  setCategory(c);
+                }
+              }}
             >
               {c}
             </button>
@@ -335,7 +375,10 @@ export function Discovery({
         </div>
       </div>
       {showFeatured && (
-        <button className="featureMatch" onClick={props(featured).details}>
+        <button
+          className="featureMatch"
+          onClick={props(featured, saved[featured.id]).details}
+        >
           <Star fill="currentColor" />
           Featured match · Soundcheck
           <ArrowUpRight />
@@ -347,6 +390,7 @@ export function Discovery({
             key={event.id}
             hidden={!visible.includes(event)}
             resolve={props}
+            entry={saved[event.id]}
             event={event}
           />
         ))}
@@ -378,4 +422,4 @@ export function Discovery({
       )}
     </section>
   );
-}
+});

@@ -93,11 +93,7 @@ export async function downloadTicket(
     c.fillRect(i + 28, 464, 1 + (pass.charCodeAt(i % pass.length) % 4), 40);
   c.fillText(pass, 277, 492, 175);
   c.font = "14px DM";
-  c.fillText(
-    "Demo pass only  ·  No campus registration was submitted.",
-    28,
-    538,
-  );
+  c.fillText("Saved on this device only.", 28, 538);
   const link = document.createElement("a");
   link.download = event.title + "-" + pass + ".png";
   link.href = canvas.toDataURL("image/png");

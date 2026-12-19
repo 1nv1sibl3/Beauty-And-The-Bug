@@ -1,5 +1,6 @@
+import { audio } from "./sound";
 import { useState, useRef, type FormEvent, type RefObject } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Poster } from "./Art";
 import {
   day,
@@ -18,13 +19,20 @@ export type Submission = {
 type Field = "name" | "email" | "year" | "domain";
 type Errors = Partial<Record<Field, string>>;
 type Props = {
+  printing: boolean;
   event: CampusEvent;
   contact: RefObject<Contact>;
   back: () => void;
   onSubmit: (submission: Submission) => void;
 };
 
-export function RegistrationForm({ event, contact, back, onSubmit }: Props) {
+export function RegistrationForm({
+  printing,
+  event,
+  contact,
+  back,
+  onSubmit,
+}: Props) {
   const [values, setValues] = useState({
     ...contact.current,
     year: "",
@@ -37,15 +45,6 @@ export function RegistrationForm({ event, contact, back, onSubmit }: Props) {
     setValues({ ...values, [field]: value });
     if (field === "name" || field === "email") contact.current[field] = value;
     setErrors({ ...errors, [field]: undefined });
-  }
-  function sample() {
-    contact.current = { name: "Aarav Sharma", email: "aarav@example.com" };
-    setValues({
-      ...contact.current,
-      year: years[1],
-      domain: recruit ? event.domains[0] : "",
-    });
-    setErrors({});
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -71,6 +70,7 @@ export function RegistrationForm({ event, contact, back, onSubmit }: Props) {
     setErrors(issues);
     const first = Object.keys(issues)[0];
     if (first) {
+      audio.play("invalid");
       e.currentTarget.querySelector<HTMLElement>("#" + first)?.focus();
       return;
     }
@@ -121,9 +121,9 @@ export function RegistrationForm({ event, contact, back, onSubmit }: Props) {
     );
   }
   return (
-    <form noValidate onSubmit={submit}>
+    <form inert={printing} noValidate onSubmit={submit}>
       <div className="scrollArea formBody">
-        <h2 id="dialog-title">
+        <h2 id={printing ? undefined : "dialog-title"}>
           {recruit ? "Apply to Drone Club" : "Register for " + event.title}
         </h2>
         <div className="summary">
@@ -137,15 +137,12 @@ export function RegistrationForm({ event, contact, back, onSubmit }: Props) {
             <p>{event.venue}</p>
           </div>
         </div>
-        <div className="sample">
+        <div className="availability">
           <span>
             {recruit
               ? "Apply by " + shortDate(deadline(event))
               : event.capacity - event.registered + " spots left"}
           </span>
-          <button type="button" onClick={sample}>
-            Use sample details
-          </button>
         </div>
         {field("name", "Full name")}
         {field("email", "Email address")}
@@ -156,8 +153,7 @@ export function RegistrationForm({ event, contact, back, onSubmit }: Props) {
           </>
         )}
         <p className="fine">
-          Demo {recruit ? "application" : "registration"}. No information is
-          sent to the organiser.
+          Saved on this device only. Your email stays private.
         </p>
       </div>
       <div className="actions sticky">
@@ -166,8 +162,14 @@ export function RegistrationForm({ event, contact, back, onSubmit }: Props) {
           Back
         </button>
         <button className="btn primary" type="submit">
-          {recruit ? "Submit application" : "Confirm registration"}
-          <ArrowRight />
+          {printing ? (
+            <Check />
+          ) : (
+            <>
+              {recruit ? "Submit application" : "Confirm registration"}
+              <ArrowRight />
+            </>
+          )}
         </button>
       </div>
     </form>

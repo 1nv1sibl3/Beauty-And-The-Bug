@@ -187,6 +187,7 @@ function Build() {
         </text>
       </g>
       <g
+        className="computer"
         transform="translate(334 109) rotate(11) scale(.92)"
         stroke="#141a40"
         strokeWidth="4"
@@ -201,7 +202,15 @@ function Build() {
         <path d="M-65 -77H53L79 -61V60L53 83V-65Z" fill="#91afff" />
         <rect x="-80" y="-77" width="134" height="160" rx="10" fill="#faf6de" />
         <rect x="-69" y="-64" width="112" height="91" rx="11" fill="#adbbcf" />
-        <rect x="-63" y="-58" width="103" height="82" rx="12" fill="#101B47" />
+        <rect
+          className="monitor"
+          x="-63"
+          y="-58"
+          width="103"
+          height="82"
+          rx="12"
+          fill="#101B47"
+        />
         <path
           className="eyes"
           d="M-32 -34v12M4 -34v12"
@@ -500,14 +509,23 @@ function Recruit() {
     <>
       <g stroke="#85e3c7" fill="none">
         {range(21).map((i) => (
-          <path opacity=".22" key={i} d={`M${i * 24} 0v216 M0 ${i * 24}h480`} />
+          <path
+            opacity=".22"
+            key={i}
+            className="blueprint"
+            d={`M${i * 24} 0v216` + (i < 10 ? ` M0 ${i * 24}h480` : "")}
+          />
         ))}
-        <circle cx="349" cy="113" r="86" strokeDasharray="3 5" />
+        <g className="target">
+          <path strokeWidth="2" d="M256 113h13m160 0h13M349 19v15m0 158v14" />
+          <circle cx="349" cy="113" r="86" strokeDasharray="3 5" />
+        </g>
         <circle cx="349" cy="113" r="67" opacity=".6" />
         <path
           strokeWidth="2"
+          className="flightLine"
           strokeDasharray="6 5"
-          d="M173 230 Q267 162 249 96T394 -15"
+          d="M188 216 Q267 162 249 96T379 0"
         />
         <path d="M349 0v216M227 113h254" opacity=".4" />
       </g>

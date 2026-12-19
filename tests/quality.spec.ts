@@ -1,3 +1,4 @@
+import { fillContact } from "./helpers";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -80,7 +81,7 @@ for (const [width, height] of sizes) {
       await input.press("Escape");
       await btn("Register").click();
       await expect(dialog).toContainText("Register for Soundcheck");
-      await btn("Use sample details").click();
+      await fillContact(page);
       await btn("Close").click();
       await expect(dialog).not.toBeVisible();
       await expect(btn("My Events")).toBeVisible();
@@ -115,7 +116,7 @@ for (const [width, height] of sizes) {
       await expect(dialog).not.toBeVisible();
       await btn("Drone Club Recruitment").click();
       await btn("Apply now").click();
-      await btn("Use sample details").click();
+      await fillContact(page);
       expect(
         await dialog
           .locator(".scrollArea")
@@ -249,22 +250,29 @@ test("poster feedback is scoped and finite, then settled for the pass", async ({
     });
     return seen;
   });
-  for (const id of ["build", "pixel", "recruit", "mic", "kick", "flag"]) {
-    const card = page.locator("[data-event=" + id + "]");
-    await card.hover();
-    await page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        ),
-    );
+  // Wait for each real animation/transition start. Two RAFs can race the
+  // compositor when Playwright is also scrolling the next card into view.
+  for (const [id, cue] of Object.entries({
+    build: "blink",
+    pixel: "pointer",
+    recruit: "prop",
+    mic: "echo",
+    kick: "ball",
+    flag: "scan",
+  })) {
+    const poster = page.locator("[data-event=" + id + "] .poster");
+    await poster.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page
+      .locator("[data-event=" + id + "]")
+      .hover({ position: { x: 90, y: 80 } });
+    await expect.poll(() => motionEvents.jsonValue()).toContain(cue);
   }
   const seen = await motionEvents.jsonValue();
   await motionEvents.dispose();
   for (const expected of ["blink", "pointer", "prop", "echo", "ball", "scan"])
     expect(seen).toContain(expected);
   await button(page, "Register").click();
-  await button(page, "Use sample details").click();
+  await fillContact(page);
   await button(page, "Confirm registration").click();
   const el = page.locator(".ticketPass");
   await expect(el).toBeVisible();
@@ -277,7 +285,7 @@ test("poster feedback is scoped and finite, then settled for the pass", async ({
     await el.evaluate((n) =>
       n
         .getAnimations({ subtree: true })
-        .every((a) => Number(a.effect?.getComputedTiming().endTime) < 700),
+        .every((a) => Number(a.effect?.getComputedTiming().endTime) <= 1100),
     ),
   ).toBe(true);
 });

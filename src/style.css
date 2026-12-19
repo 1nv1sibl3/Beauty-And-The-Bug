@@ -20,7 +20,7 @@
 }
 :root {
   font:
-    16px DM,
+    100% DM,
     Arial,
     sans-serif;
   scrollbar-width: none;
@@ -40,7 +40,7 @@
     display: none;
   }
 }
-body:has(dialog[open]) {
+html:has(dialog[open]) {
   overflow: hidden;
 }
 .app {
@@ -85,10 +85,10 @@ h3,
   line-height: 1.1;
 }
 h2 {
-  font-size: clamp(30px, 2.65vw, 38px);
+  font-size: clamp(1.875rem, 1.6rem + 0.8vw, 2.375rem);
 }
 h3 {
-  font-size: 27px;
+  font-size: 1.6875rem;
 }
 button,
 input {
@@ -125,7 +125,7 @@ button:not(.cover):active {
   stroke-width: 1.9;
 }
 .wrap {
-  width: min(90%, 1248px);
+  width: min(90%, clamp(78rem, 76vw, 94rem));
   margin-inline: auto;
 }
 header {
@@ -158,7 +158,7 @@ footer,
 }
 .brand {
   gap: 8px;
-  font-size: 31px;
+  font-size: 1.9375rem;
   letter-spacing: -0.056em;
 }
 .brand img {
@@ -172,7 +172,7 @@ footer,
   border-left: 1px solid var(--line);
   padding-left: 24px;
   gap: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
   font-weight: 550;
 }
@@ -185,22 +185,11 @@ footer,
   height: 42px;
   flex: none;
 }
-.theme {
-  margin-left: auto;
-  margin-right: 14px;
-}
-.mine,
 .btn {
   border: 1px solid var(--line);
   border-radius: 12px;
   font-weight: 650;
   white-space: nowrap;
-}
-.mine {
-  height: 42px;
-  padding: 0 17px;
-  font-size: 14px;
-  background: var(--surface);
 }
 .mine b {
   background: var(--yellow);
@@ -242,7 +231,7 @@ footer,
   gap: 8px;
   text-transform: uppercase;
   letter-spacing: 0.13em;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 850;
 }
 .eyebrow svg {
@@ -250,7 +239,7 @@ footer,
 }
 h1 {
   font:
-    400 7.4cqw/1.1 Anton,
+    400 clamp(3.35rem, 2.2rem + 4.45cqw, 6.6rem)/1.1 Anton,
     sans-serif;
   letter-spacing: -0.015em;
   text-transform: uppercase;
@@ -276,7 +265,7 @@ h1 {
   outline-offset: 4px;
 }
 .featureInfo p {
-  font-size: clamp(15px, 1.53cqw, 20px);
+  font-size: clamp(0.9375rem, 0.8rem + 0.5cqw, 1.3rem);
   font-weight: 700;
   letter-spacing: -0.035em;
 }
@@ -289,7 +278,7 @@ h1 {
 .meta {
   gap: 18px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 550;
   line-height: 1.4;
 }
@@ -302,7 +291,7 @@ h1 {
 }
 .featureInfo .meta {
   margin-top: 1cqw;
-  font-size: clamp(14px, 1.34cqw, 17px);
+  font-size: clamp(0.875rem, 0.75rem + 0.4cqw, 1.125rem);
 }
 .featureInfo .meta span + span {
   border-left: 1px solid #1b191758;
@@ -317,7 +306,7 @@ h1 {
 .btn {
   height: 46px;
   padding: 0 23px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .featured .btn,
 .save,
@@ -371,7 +360,7 @@ button.link:after {
   text-transform: uppercase;
   font-weight: 800;
   letter-spacing: 0.12em;
-  font-size: 1.1cqw;
+  font-size: clamp(0.6875rem, 0.5rem + 0.48cqw, 1rem);
 }
 .stub:before,
 .stub:after,
@@ -391,12 +380,12 @@ button.link:after {
   top: 100%;
 }
 .stub strong {
-  font: 400 7.3cqw/1.14 Anton;
+  font: 400 clamp(3rem, 2rem + 4.65cqw, 6.5rem)/1.14 Anton;
   margin: 0.6cqw 0;
   letter-spacing: -0.03em;
 }
 .stub b {
-  font-size: 1.36cqw;
+  font-size: clamp(0.8125rem, 0.6rem + 0.55cqw, 1.2rem);
   letter-spacing: 0.07em;
   font-weight: 850;
 }
@@ -438,12 +427,12 @@ button.link:after {
   gap: 10px;
 }
 .heading h2 {
-  font-size: clamp(26px, 2.18vw, 34px);
+  font-size: clamp(1.625rem, 1.2rem + 0.78vw, 2.125rem);
 }
 .heading span {
   min-width: 4.2em;
   text-align: right;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
   font-weight: 550;
   white-space: nowrap;
@@ -472,7 +461,7 @@ button.link:after {
   border-color: var(--surface);
 }
 .search input {
-  font-size: 14px;
+  font-size: 0.875rem;
   min-width: 0;
   width: 100%;
   outline: none;
@@ -487,7 +476,7 @@ button.link:after {
   min-width: 32px;
 }
 kbd {
-  font: 500 13px DM;
+  font: 500 0.8125rem DM;
   border: 1px solid var(--line);
   padding: 1px 7px;
   border-radius: 6px;
@@ -504,7 +493,7 @@ kbd {
   min-height: 42px;
   color: var(--muted);
   font-weight: 650;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .filters button[aria-pressed="true"] {
   color: var(--ink);
@@ -528,10 +517,11 @@ kbd {
   background: var(--yellow);
   border-radius: 3px;
   transform: scaleX(0);
-  transition: transform 0.16s;
+  visibility: hidden;
 }
 .filters button[aria-pressed="true"]:after {
   transform: scaleX(1);
+  visibility: visible;
 }
 .featureMatch {
   margin: 0 0 16px;
@@ -540,7 +530,7 @@ kbd {
   border-radius: 9px;
   color: var(--black);
   font-weight: 650;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .grid {
   display: grid;
@@ -570,7 +560,7 @@ kbd {
 .poster svg {
   width: 100%;
   display: block;
-  font: 400 16px Anton;
+  font: 400 1rem Anton;
 }
 .poster text {
   font-family: inherit;
@@ -623,13 +613,13 @@ kbd {
 .when > div:last-child {
   display: grid;
   gap: 2px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .when strong {
   font-weight: 700;
 }
 .when > div:last-child span {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
   font-weight: 500;
 }
@@ -642,11 +632,11 @@ kbd {
   line-height: 1;
 }
 .dateBlock b {
-  font: 800 27px/0.95 Bricolage;
+  font: 800 1.6875rem/0.95 Bricolage;
   letter-spacing: -0.04em;
 }
 .dateBlock span {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -654,7 +644,7 @@ kbd {
 }
 .card h3 {
   margin: 14px 0 4px;
-  font-size: clamp(19px, 1.65vw, 24px);
+  font-size: clamp(1.1875rem, 1rem + 0.45vw, 1.55rem);
   letter-spacing: -0.024em;
 }
 .card .cover {
@@ -673,7 +663,7 @@ kbd {
 .application p,
 .summary p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 .cardBottom,
@@ -682,7 +672,7 @@ footer {
   justify-content: space-between;
 }
 .cardBottom {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   padding-top: 11px;
   margin-top: auto;
@@ -691,7 +681,7 @@ footer {
   font-weight: 550;
   color: var(--muted);
   gap: 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .category {
   font-weight: 700;
@@ -735,10 +725,10 @@ footer {
   margin-top: 48px;
   padding: 28px 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 footer .brand {
-  font-size: 23px;
+  font-size: 1.4375rem;
   color: var(--ink);
 }
 footer img {
@@ -776,7 +766,7 @@ footer img {
   opacity: 0;
   pointer-events: none;
   transition: 0.2s;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .toast.show {
@@ -825,7 +815,7 @@ dialog::backdrop {
 .numbers,
 .facts,
 .savedList {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.55;
 }
 .description,
@@ -885,7 +875,7 @@ dialog .btn {
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
-  font-size: 13px;
+  font-size: 0.8125rem;
   justify-content: flex-start;
   color: var(--muted);
 }
@@ -898,14 +888,14 @@ dialog .btn {
 }
 .savedList b {
   display: block;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--ink);
 }
 .savedList strong {
   display: block;
 }
 .cancelBody h2 {
-  font-size: 27px;
+  font-size: 1.6875rem;
   margin-right: 30px;
 }
 .cancelBody p {
@@ -921,7 +911,7 @@ dialog .btn {
 }
 .passScreen h2 {
   margin: 0 24px 6px;
-  font-size: 32px;
+  font-size: 2rem;
 }
 .ticketPass {
   background: var(--paper);
@@ -938,13 +928,13 @@ dialog .btn {
   margin: 6px 0 2px;
 }
 .passInfo .registered {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .passStub {
   position: relative;
   border-top: 2px dashed var(--line);
   padding: 18px 22px;
-  font-size: 14px;
+  font-size: 0.875rem;
   letter-spacing: 0.08em;
 }
 .passStub:after,
@@ -967,7 +957,7 @@ dialog .btn {
   margin: 0;
 }
 .passScreen .fine {
-  font-size: 12px;
+  font-size: 0.75rem;
   margin: 12px 0 20px;
 }
 .done {
@@ -978,12 +968,12 @@ dialog .btn {
 
 .subhead {
   display: block;
-  font: 700 16px DM;
+  font: 700 1rem DM;
   margin: 14px 0 6px;
   letter-spacing: 0;
 }
 .domains {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   columns: 2;
   column-gap: 24px;
@@ -1002,7 +992,7 @@ dialog .btn {
   border-radius: 12px;
   background: var(--wash);
   line-height: 1.55;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .application dl {
   padding: 15px;
@@ -1010,7 +1000,7 @@ dialog .btn {
   border-radius: 14px;
 }
 .application dt {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .application dd {
@@ -1027,12 +1017,12 @@ dialog .btn {
   margin: 22px 0 30px;
 }
 .savedList h3 {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .savedList h3 span {
   margin-left: 6px;
   color: var(--muted);
-  font: 600 14px DM;
+  font: 600 0.875rem DM;
 }
 .savedList button {
   padding: 15px 0;
@@ -1042,7 +1032,7 @@ dialog .btn {
   margin-bottom: 5px;
 }
 .ticketHead,
-.sample,
+.availability,
 .summary,
 .attendee {
   display: flex;
@@ -1051,7 +1041,7 @@ dialog .btn {
   gap: 10px;
 }
 .ticketHead .brand {
-  font-size: 20px;
+  font-size: 1.25rem;
   gap: 5px;
 }
 .ticketHead img {
@@ -1062,10 +1052,10 @@ dialog .btn {
   border-top: 1px solid var(--line);
   margin-top: 10px;
   padding: 11px 0;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .attendee small {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1086,7 +1076,7 @@ form {
   scroll-padding-block: 18px;
 }
 .formBody h2 {
-  font-size: 28px;
+  font-size: 1.75rem;
   letter-spacing: -0.035em;
   margin: 0 30px 20px 0;
   text-wrap: balance;
@@ -1099,34 +1089,28 @@ form {
   width: 32%;
   border-radius: 9px;
 }
-.sample {
-  font-size: 14px;
+.availability {
+  font-size: 0.875rem;
   font-weight: 600;
   margin-top: 14px;
 }
-.sample span {
+.availability span {
   color: var(--green);
 }
-.sample button {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  min-height: 40px;
-  font-size: 13px;
-  color: var(--muted);
-}
+
 .field {
   display: grid;
   gap: 6px;
   min-width: 0;
   margin-top: 13px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 .field input,
 .field select {
   width: 100%;
   height: 46px;
-  font: 450 16px DM;
+  font: 450 1rem DM;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -1138,14 +1122,14 @@ form {
 }
 .field [role="alert"] {
   color: #b62f1a;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .dark .field [role="alert"] {
   color: #ff957d;
 }
 .fine,
 .application .fine {
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin-top: 16px;
   line-height: 1.42;
   color: var(--muted);
@@ -1170,8 +1154,7 @@ button:disabled {
   padding-bottom: max(5px, env(safe-area-inset-bottom));
 }
 @media (hover: hover) {
-  .theme:hover,
-  .mine:hover,
+  .utilities .round:hover,
   .secondary[aria-pressed="false"]:hover,
   .secondary:not([aria-pressed]):hover {
     background: var(--wash);
@@ -1180,8 +1163,7 @@ button:disabled {
     background: #fff5b0;
   }
   .filters button:hover,
-  .done:hover,
-  .sample button:hover {
+  .done:hover {
     color: var(--ink);
   }
   .card:hover .cover svg {
@@ -1214,7 +1196,7 @@ button:disabled {
     margin-top: 13px;
   }
   h1 {
-    font-size: 6.6cqw;
+    font-size: clamp(3.1rem, 2rem + 4cqw, 5.4rem);
     margin: 0.5cqw 0 0.3cqw;
   }
   .tools {
@@ -1272,11 +1254,11 @@ button:disabled {
     width: 13%;
   }
   .featureInfo p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .featureInfo .btn {
     min-width: 0;
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: 0 14px;
     height: 42px;
     gap: 8px;
@@ -1297,7 +1279,7 @@ button:disabled {
     height: 60px;
   }
   .brand {
-    font-size: 26px;
+    font-size: 1.625rem;
     gap: 5px;
   }
   .brand img {
@@ -1307,15 +1289,7 @@ button:disabled {
   .campus {
     display: none;
   }
-  .theme {
-    margin-right: 4px;
-  }
-  .mine {
-    font-size: 13px;
-    gap: 6px;
-    padding: 0 12px;
-    height: 39px;
-  }
+
   .featured {
     margin: 13px 0 19px;
     border-radius: 18px;
@@ -1326,19 +1300,19 @@ button:disabled {
     padding: 17px 18px 14px;
   }
   .featured > .vinyl {
-    inset: 0 -1.5% auto auto;
-    width: 46%;
-    height: min(47cqw, 211px);
+    inset: 1% 1% auto auto;
+    width: 44%;
+    height: min(41cqw, 178px);
   }
   h1 {
-    font-size: 10.1cqw;
+    font-size: clamp(1.78rem, 1rem + 5.5cqw, 4rem);
     margin: 10px 0 6px;
   }
   .eyebrow {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .featureInfo p {
-    font-size: 14px;
+    font-size: 0.875rem;
     width: 56%;
   }
   .featureInfo p span {
@@ -1366,7 +1340,7 @@ button:disabled {
     padding: 11px 18px;
     border-left: none;
     border-top: 2px dashed #1919176e;
-    font-size: 14px;
+    font-size: 0.875rem;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -1381,7 +1355,7 @@ button:disabled {
   .stub strong,
   .stub b {
     margin: 0;
-    font: 750 15px DM;
+    font: 750 0.9375rem DM;
     letter-spacing: 0;
   }
   .stub .barcode {
@@ -1397,16 +1371,16 @@ button:disabled {
     width: 100%;
   }
   .search input {
-    font-size: 16px;
+    font-size: 1rem;
   }
 
   footer {
     gap: 16px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .byline {
     gap: 7px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 }
 @media (max-width: 650px) {
@@ -1415,7 +1389,7 @@ button:disabled {
   }
 
   .byline {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .drawer {
@@ -1441,7 +1415,7 @@ button:disabled {
     padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
   }
   .facts {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .facts span {
     gap: 6px;
@@ -1453,11 +1427,11 @@ button:disabled {
     gap: 8px;
   }
   dialog .btn {
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: 0 8px;
   }
   .passScreen h2 {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
   .passScreen .actions {
     flex-wrap: wrap;
@@ -1472,7 +1446,7 @@ button:disabled {
     padding-inline: 16px;
   }
   .featureInfo .meta {
-    font-size: 13px;
+    font-size: 0.8125rem;
     gap: 10px;
   }
   .featureInfo .meta span + span {
@@ -1487,10 +1461,10 @@ button:disabled {
   .stub b,
   .stub strong,
   .stub {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .brand {
-    font-size: 23px;
+    font-size: 1.4375rem;
   }
   .brand img {
     width: 26px;
@@ -1498,34 +1472,27 @@ button:disabled {
   }
 }
 @media (max-width: 360px) {
-  .mine {
-    padding: 0 9px;
-  }
-  .mine svg {
-    display: none;
-  }
-  .theme {
-    width: 36px;
-  }
-
   .heading h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .heading {
     gap: 5px;
   }
   .search input {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .search input::placeholder {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 
+  .featured > .vinyl {
+    width: 40%;
+  }
   .featureInfo p {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .featureInfo .btn {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .stub .barcode {
     width: 19%;
@@ -1534,7 +1501,7 @@ button:disabled {
     grid-template-columns: 1fr;
   }
   .btn {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }
 
@@ -1557,21 +1524,21 @@ button:disabled {
     gap: 0;
   }
   .filters button {
-    font-size: clamp(12px, 3.36vw, 15px);
+    font-size: clamp(0.75rem, 0.6rem + 0.9vw, 0.9375rem);
     padding: 0 2px;
   }
   .when > div:last-child {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .cardInfo {
     padding-top: 13px;
   }
   .card h3 {
-    font-size: 21px;
+    font-size: 1.3125rem;
     margin-top: 12px;
   }
   .heading h2 {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
   .grid {
     row-gap: 27px;
@@ -1579,21 +1546,21 @@ button:disabled {
 }
 @media (max-width: 650px) {
   .heading h2 {
-    font-size: clamp(23px, 6.7vw, 28px);
+    font-size: clamp(1.4rem, 1rem + 2.4vw, 1.75rem);
   }
   .formBody {
     padding: 22px 18px 12px;
   }
   .formBody h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
     margin-right: 38px;
   }
   .summary {
     gap: 10px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .summary p {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .summary .poster {
     width: 29%;
@@ -1605,13 +1572,13 @@ button:disabled {
     flex: auto;
   }
   .ticketHead .brand {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .ticketHead .registered {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
-  .sample {
-    font-size: 13px;
+  .availability {
+    font-size: 0.8125rem;
   }
   .field {
     margin-top: 8px;
@@ -1633,10 +1600,10 @@ button:disabled {
     column-gap: 8px;
   }
   .filters button {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .heading span {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .formBody {
     padding-inline: 14px;
@@ -1701,10 +1668,10 @@ button:disabled {
   }
   .passStub {
     padding-inline: 15px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .passScreen h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
 }
 @media (hover: none) {
@@ -1719,10 +1686,12 @@ button:disabled {
     height: 42px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+.app.reduced {
+  &,
   *,
   *::before,
-  *::after {
+  *::after,
+  dialog::backdrop {
     animation: none !important;
     transition: none !important;
   }
@@ -1738,7 +1707,7 @@ button:disabled {
     height: 100%;
   }
   .recruiting h2 {
-    font-size: 30px;
+    font-size: 1.875rem;
     margin-top: 8px;
   }
   .recruiting .subhead {
@@ -1750,7 +1719,7 @@ button:disabled {
     padding: 10px 14px;
     gap: 2px;
     margin: 10px 0;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .schedule strong {
     grid-column: 1/-1;
@@ -1761,13 +1730,13 @@ button:disabled {
 }
 @media (max-width: 650px) {
   .recruiting h2 {
-    font-size: 26px;
+    font-size: 1.625rem;
   }
   .recruiting .subhead {
     margin: 8px 0 4px;
   }
   .recruiting .description {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .recruiting .domains {
     margin: 3px 0 6px;
@@ -1776,10 +1745,10 @@ button:disabled {
   .recruiting .schedule {
     margin: 10px 0;
     padding: 10px 12px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .numbers {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .sticky .btn {
     padding-inline: 5px;
@@ -1787,7 +1756,7 @@ button:disabled {
 }
 @media (max-width: 370px) {
   .sticky .btn {
-    font-size: 13px;
+    font-size: 0.8125rem;
     gap: 5px;
   }
   .sticky .btn svg {
@@ -1801,7 +1770,7 @@ button:disabled {
     height: 19px;
   }
   .ticketHead .brand {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 }
 .attendee.longName {
@@ -1815,5 +1784,480 @@ button:disabled {
 @media (max-width: 650px) {
   .scrollArea {
     scroll-padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (max-width: 930px) and (min-width: 761px) {
+  .stub {
+    width: 14%;
+    letter-spacing: 0.045em;
+  }
+  .featured > .vinyl {
+    width: 31%;
+  }
+}
+@media (max-height: 440px) {
+  .nav {
+    height: 50px;
+  }
+  .sticky {
+    padding-block: 8px;
+  }
+  .drawerHead {
+    padding: 12px 20px;
+  }
+  .drawerHead h2 {
+    font-size: 1.5rem;
+  }
+  .drawerHead p {
+    margin: 0;
+  }
+  .formBody {
+    padding-top: 16px;
+  }
+  .details .scrollArea,
+  .ticket .scrollArea,
+  .confirm .scrollArea {
+    scroll-padding-top: 50px;
+  }
+}
+@media (max-height: 290px) {
+  .panel {
+    overflow-y: auto;
+  }
+  .panel > *,
+  .scrollArea,
+  form {
+    flex-shrink: 0;
+  }
+  .drawer .empty {
+    padding-block: 12px;
+  }
+  .drawer .panel {
+    display: block;
+  }
+}
+:root {
+  scroll-padding-block-start: 5rem;
+}
+.panel {
+  overscroll-behavior: contain;
+}
+.passScreen h2 {
+  overflow-wrap: anywhere;
+}
+
+/* The utility cluster shares its right edge with the settings sheet. */
+.sentinel {
+  position: absolute;
+  top: 0;
+  height: 2px;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--paper);
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s;
+}
+header.pinned {
+  box-shadow: 0 3px 12px #12100b0c;
+}
+.nav {
+  position: relative;
+}
+.nav nav,
+.utilities,
+.segments,
+.level,
+.soundRow,
+.toggle {
+  display: flex;
+  align-items: center;
+}
+.nav nav {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  gap: 24px;
+  height: 100%;
+}
+nav button {
+  font-weight: 680;
+  color: var(--muted);
+  font-size: 0.95rem;
+  height: 100%;
+  white-space: nowrap;
+  position: relative;
+}
+nav button:hover,
+nav button[aria-current],
+.onMine button.mine {
+  color: var(--ink);
+}
+.nav nav:after {
+  background: var(--yellow);
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(50% - 12px);
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+  transition: transform 0.28s var(--settle);
+}
+.nav nav.onMine:after {
+  transform: translateX(calc(100% + 24px));
+}
+.nav nav button {
+  width: 112px;
+}
+.mine b {
+  position: absolute;
+  right: -21px;
+  font-size: 0.75rem;
+}
+.utilities {
+  gap: 4px;
+  margin-left: auto;
+}
+.utilities svg {
+  width: 21px;
+  height: 21px;
+}
+.settingsButton[aria-expanded="true"] {
+  background: var(--wash);
+}
+.settingsButton svg {
+  transition: rotate 0.35s var(--settle);
+}
+.settingsButton[aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+.nav .brand img {
+  transition: rotate 0.42s var(--settle);
+}
+.home:hover img,
+.home:focus-visible img {
+  rotate: 65deg;
+}
+@media (max-width: 1110px) {
+  .nav nav {
+    position: relative;
+    left: auto;
+    translate: none;
+    margin-left: auto;
+  }
+  .utilities {
+    margin-left: 36px;
+  }
+}
+@media (max-width: 875px) {
+  .nav .campus {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .nav nav .discoverLink,
+  .nav nav:after {
+    display: none;
+  }
+  .nav nav button.mine {
+    width: auto;
+    font-size: 0.875rem;
+    color: var(--ink);
+    gap: 6px;
+  }
+  .nav .mine b {
+    position: static;
+    min-width: 19px;
+    line-height: 19px;
+  }
+  .utilities {
+    gap: 0;
+    margin-left: 10px;
+  }
+  .utilities button {
+    width: 38px;
+  }
+  .utilities svg {
+    width: 19px;
+  }
+}
+@media (max-width: 382px) {
+  .utilities .sound {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .nav .mine svg {
+    display: none;
+  }
+  .utilities {
+    margin-left: 4px;
+  }
+}
+@media (max-height: 360px) {
+  header {
+    position: relative;
+  }
+  :root {
+    scroll-padding-top: 4px;
+  }
+}
+dialog.settings {
+  width: min(24rem, 100%);
+  margin: 0;
+  inset: min(76px, 10dvh) max(5%, (100% - clamp(78rem, 76vw, 94rem))/2) auto
+    auto;
+  border-radius: 20px;
+  box-shadow: 0 16px 58px #13110c29;
+  outline: 1px solid var(--line);
+}
+.settings::backdrop {
+  background: #10100e46;
+}
+.settings .panel {
+  max-height: min(88dvh, calc(100dvh - 86px));
+}
+.preferences {
+  padding: 22px 24px 26px;
+  font-size: 0.91rem;
+}
+.preferences h2 {
+  font-size: 1.62rem;
+  margin: 0 0 22px;
+}
+.preferences fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.preferences legend,
+.soundRow strong {
+  font-weight: 750;
+  padding: 0;
+}
+.preferences legend {
+  margin-bottom: 10px;
+}
+.segments {
+  gap: 3px;
+  background: var(--wash);
+  padding: 4px;
+  border-radius: 13px;
+}
+.segments label {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  min-height: 38px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--muted);
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+}
+.segments input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.segments label:has(:checked) {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 5px #1112;
+  outline: 1px solid var(--line);
+}
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+}
+.segments svg,
+.level svg {
+  width: 16px;
+}
+.soundRow {
+  justify-content: space-between;
+}
+.audioSettings {
+  margin: 20px 0;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.toggle {
+  font-weight: 550;
+  font-size: 0.82rem;
+  color: var(--muted);
+  height: 38px;
+}
+.toggle span {
+  background: var(--muted);
+  width: 38px;
+  border-radius: 18px;
+  padding: 3px;
+  transition: background-color 0.18s;
+}
+.toggle span:after {
+  display: block;
+  content: "";
+  background: white;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: transform 0.24s var(--settle);
+}
+.toggle[aria-checked="true"] span {
+  background: var(--yellow);
+  outline: 1px solid #0002;
+}
+.toggle[aria-checked="true"] span:after {
+  transform: translateX(16px);
+  background: var(--black);
+}
+.level {
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 4px;
+}
+.level input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.level span {
+  width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+.level button {
+  min-height: 38px;
+  padding: 0 9px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 650;
+  gap: 6px;
+}
+.level button:enabled:hover {
+  background: var(--wash);
+}
+@media (max-width: 650px) {
+  dialog.settings {
+    inset: auto 0 0;
+    width: 100%;
+    border-radius: 22px 22px 0 0;
+  }
+  .preferences {
+    padding: 24px 18px max(24px, env(safe-area-inset-bottom));
+  }
+  .segments label {
+    min-height: 42px;
+  }
+}
+@media (max-height: 480px) {
+  dialog.settings {
+    inset: 0;
+    margin: auto;
+  }
+  .settings .panel {
+    max-height: 94dvh;
+  }
+}
+@media (forced-colors: active) {
+  .segments label:has(:checked),
+  nav button[aria-current] {
+    text-decoration: underline;
+  }
+  .toggle span {
+    border: 1px solid;
+  }
+}
+
+.reference {
+  font-family: monospace;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+}
+.reference svg {
+  width: 18px;
+}
+.ticketHead .registered {
+  border: 1.5px solid currentColor;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.73rem;
+  padding: 3px 7px;
+  border-radius: 5px;
+  gap: 3px;
+  rotate: -3deg;
+}
+.ticketHead .registered svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 370px) {
+  .ticketHead .registered {
+    font-size: 0.65rem;
+    padding: 3px 5px;
+  }
+}
+@media (max-width: 340px) {
+  .ticketHead .registered svg {
+    display: none;
+  }
+}
+.field input,
+.field select {
+  transition:
+    border-color 0.17s,
+    background-color 0.17s;
+}
+.field input:focus,
+.field select:focus {
+  border-color: var(--focus);
+}
+
+@media (max-width: 382px) and (min-width: 360px) {
+  .utilities .sound {
+    display: inline-flex;
+  }
+  .nav .mine svg {
+    display: none;
+  }
+  .utilities {
+    margin-left: 4px;
+  }
+  .nav .mine {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 370px) {
+  .featured > .vinyl {
+    width: 40%;
+  }
+}
+@media (max-height: 290px) {
+  .drawer .panel {
+    overflow-y: auto;
+  }
+  .panel {
+    scroll-padding-top: 50px;
   }
 }
