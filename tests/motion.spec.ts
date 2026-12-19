@@ -204,6 +204,7 @@ test("preferences, keyboard, sound and motion persist independently", async ({
   await page.addInitScript(() => {
     const original = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.loop) return original.apply(this, args);
       const peak = this.buffer!.getChannelData(0).reduce(
         (p, s) => Math.max(p, Math.abs(s)),
         0,

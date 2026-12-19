@@ -141,9 +141,18 @@ export function Featured({
   details,
   toggle,
   register,
-}: EventProps) {
+  onHover,
+}: EventProps & { onHover: (active: boolean) => void }) {
   return (
-    <section aria-label="Featured event" className="featured print">
+    <section
+      aria-label="Featured event"
+      className="featured print"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "touch") onHover(true);
+      }}
+      onPointerLeave={() => onHover(false)}
+      onPointerCancel={() => onHover(false)}
+    >
       <div className="featureInfo">
         <div className="eyebrow">
           <Star fill="currentColor" />

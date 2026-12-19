@@ -196,6 +196,9 @@ class Effects {
   private output?: AudioNode;
   private sounds = new Map<Cue, AudioBuffer>();
   private voice?: { source: AudioBufferSourceNode; gain: GainNode };
+  private music?: { track: AudioBufferSourceNode; level: GainNode };
+  private loading = false;
+  private previewing = false;
   private volume = 0;
   private current?: Cue;
   // Prepare one illustration's samples per idle period. This never starts
@@ -233,6 +236,7 @@ class Effects {
   }
   configure({ muted, volume }: { muted: boolean; volume: number }) {
     this.volume = muted ? 0 : volume / 100;
+    this.mix();
     if (!this.volume) this.pause();
     else if (this.ctx)
       this.voice?.gain.gain.setTargetAtTime(
@@ -240,6 +244,64 @@ class Effects {
         this.ctx.currentTime,
         0.008,
       );
+  }
+  preview(active: boolean) {
+    if (this.previewing === active) return;
+    this.previewing = active;
+    this.mix();
+    if (active) this.listen();
+    else if (!this.voice) {
+      clearTimeout(this.sleepTimer);
+      this.sleepTimer = setTimeout(() => this.idle(), 500);
+    }
+  }
+  private mix() {
+    if (!this.music || !this.ctx) return;
+    this.music.level.gain.setTargetAtTime(
+      this.previewing ? this.volume * 0.36 : 0,
+      this.ctx.currentTime,
+      this.previewing ? 0.12 : 0.075,
+    );
+  }
+  // A new visit may require a click before the browser permits hover audio.
+  // Reuse the loop and its playhead as the card hands off to the dialog.
+  listen() {
+    if (
+      !this.previewing ||
+      !this.volume ||
+      document.hidden ||
+      !window.AudioContext
+    )
+      return;
+    try {
+      const ctx = this.start();
+      this.mix();
+      if (!this.music && !this.loading) void this.loadMusic(ctx);
+    } catch {
+      // Feedback is optional when the browser blocks playback.
+    }
+  }
+  private async loadMusic(ctx: AudioContext) {
+    this.loading = true;
+    try {
+      const response = await fetch(import.meta.env.BASE_URL + "soundcheck.mp3");
+      if (!response.ok) return;
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      if (ctx !== this.ctx) return;
+      const track = ctx.createBufferSource();
+      const level = ctx.createGain();
+      track.buffer = buffer;
+      track.loop = true;
+      level.gain.value = 0;
+      track.connect(level).connect(this.output!);
+      track.start();
+      this.music = { track, level };
+      this.mix();
+    } catch {
+      // A missing track or unsupported codec must not interrupt UI cues.
+    } finally {
+      this.loading = false;
+    }
   }
   private stop() {
     const voice = this.voice;
@@ -311,17 +373,25 @@ class Effects {
     }
   }
   pause() {
+    if (this.music && this.ctx) {
+      this.music.level.gain.cancelScheduledValues(0);
+      this.music.level.gain.value = 0;
+    }
     this.stop();
-    this.idle();
+    this.idle(true);
   }
-  private idle() {
+  private idle(force = false) {
     clearTimeout(this.sleepTimer);
+    if (!force && (this.previewing || this.voice)) return;
     this.player?.pause();
     if (this.ctx?.state === "running") void this.ctx.suspend().catch(() => {});
   }
   dispose() {
     clearTimeout(this.sleepTimer);
     this.stop();
+    this.music?.track.stop();
+    this.music = undefined;
+    this.previewing = false;
     if (this.ctx) void this.ctx.close().catch(() => {});
     if (this.player) {
       this.player.pause();

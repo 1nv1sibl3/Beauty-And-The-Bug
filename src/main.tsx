@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { X } from "lucide-react";
+import { Headphones, X } from "lucide-react";
 import {
   events,
   featured,
@@ -37,6 +37,39 @@ type Overlay =
       kind: "details" | "form" | "confirm" | "ticket" | "cancel";
       event: CampusEvent;
     };
+function VolumeTip({ enabled }: { enabled: boolean }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const open = setTimeout(() => setShow(true), 850);
+    const dismiss = () => {
+      clearTimeout(open);
+      setShow(false);
+    };
+    const close = setTimeout(dismiss, 5600);
+    const controller = new AbortController();
+    for (const type of ["pointerdown", "keydown", "scroll"])
+      window.addEventListener(type, dismiss, {
+        signal: controller.signal,
+        once: true,
+      });
+    return () => {
+      clearTimeout(open);
+      clearTimeout(close);
+      controller.abort();
+    };
+  }, []);
+  if (!enabled) return null;
+  return (
+    <div
+      className={"toast volumeTip" + (show ? " show" : "")}
+      aria-hidden={!show}
+    >
+      <Headphones aria-hidden="true" />
+      Turn up your volume for the full experience.
+    </div>
+  );
+}
+
 function App() {
   const preferences = usePreferences();
   const { dark, reduced } = preferences;
@@ -55,14 +88,20 @@ function App() {
       return audio.prepare(events.map((event) => event.id));
   }, [intro, reduced, preferences.prefs.muted]);
   useEffect(() => {
-    const pause = () => {
-      if (document.hidden) audio.pause();
+    const pause = () => audio.pause();
+    const sync = () => (document.hidden ? pause() : audio.listen());
+    const unlock = (event: Event) => {
+      if (event.isTrusted) audio.listen();
     };
-    document.addEventListener("visibilitychange", pause);
+    document.addEventListener("click", unlock);
+    document.addEventListener("keydown", unlock);
+    document.addEventListener("visibilitychange", sync);
     window.addEventListener("pagehide", pause);
     return () => {
+      document.removeEventListener("click", unlock);
+      document.removeEventListener("keydown", unlock);
       audio.dispose();
-      document.removeEventListener("visibilitychange", pause);
+      document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pagehide", pause);
     };
   }, []);
@@ -75,6 +114,11 @@ function App() {
   const [saved, setSaved] = useState(() => getSaved(events));
   const latest = useRef(saved);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [overSoundcheck, setOverSoundcheck] = useState(false);
+  const previewing = overlay
+    ? overlay.kind === "details" && overlay.event.id === "sound"
+    : overSoundcheck;
+  useLayoutEffect(() => audio.preview(previewing), [previewing]);
   const [notice, setNotice] = useState("");
   const [visible, showNotice] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -110,6 +154,7 @@ function App() {
       el.dataset.entry = overlay.kind;
       el.toggleAttribute("data-instant", el.closest(".reduced") !== null);
       showNotice(false);
+      setOverSoundcheck(false);
       el.showModal();
     } else delete el.dataset.entry;
     el.querySelector<HTMLElement>(".close")?.focus({ preventScroll: true });
@@ -368,7 +413,10 @@ function App() {
             Storage unavailable. Changes last until you reload.
           </p>
         )}
-        <Featured {...props(featured, saved[featured.id])} />
+        <Featured
+          {...props(featured, saved[featured.id])}
+          onHover={setOverSoundcheck}
+        />
         <Discovery props={props} saved={saved} />
       </main>
       <footer className="wrap">
@@ -387,6 +435,9 @@ function App() {
           Made by <strong>Team BlitzHack</strong>
         </span>
       </footer>
+      <VolumeTip
+        enabled={!preferences.prefs.muted && preferences.prefs.volume > 0}
+      />
       <div
         role="status"
         className={"toast" + (visible && !overlay ? " show" : "")}

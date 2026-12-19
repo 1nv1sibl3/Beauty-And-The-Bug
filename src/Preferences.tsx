@@ -189,11 +189,11 @@ export function Settings({ prefs, change }: SettingsProps) {
       </fieldset>
       <div className="audioSettings">
         <div className="soundRow">
-          <strong>Sound effects</strong>
+          <strong>Music & effects</strong>
           <button
             className="toggle"
             role="switch"
-            aria-label="Sound effects"
+            aria-label="Music & effects"
             aria-checked={!silent}
             onClick={() =>
               change({ muted: !silent, volume: prefs.volume || 24 })
