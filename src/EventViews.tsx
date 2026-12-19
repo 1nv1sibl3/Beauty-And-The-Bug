@@ -33,12 +33,6 @@ export function Detail({ event, booking, toggle, register }: EventProps) {
   const registered = count(event, booking);
   return (
     <>
-      <div className="paper" aria-hidden="true" />
-      <div
-        aria-hidden="true"
-        className={"spread " + event.id}
-        style={{ backgroundColor: event.color }}
-      />
       <div className="scrollArea">
         <div className="artSlot">
           <Poster event={event} />

@@ -51,6 +51,10 @@ function App() {
     return () => clearTimeout(t);
   }, [reduced, intro]);
   useEffect(() => {
+    if (!intro && !reduced && !preferences.prefs.muted)
+      return audio.prepare(events.map((event) => event.id));
+  }, [intro, reduced, preferences.prefs.muted]);
+  useEffect(() => {
     const pause = () => {
       if (document.hidden) audio.pause();
     };
@@ -111,6 +115,8 @@ function App() {
     el.querySelector<HTMLElement>(".close")?.focus({ preventScroll: true });
     el.querySelector(".scrollArea:not(form[inert] *)")?.scrollTo(0, 0);
     el.querySelector(".panel")?.scrollTo(0, 0);
+    if (overlay.kind === "details")
+      audio.play(opening && !el.closest(".reduced") ? overlay.event.id : "tap");
     if (opening && overlay.kind === "details") {
       const enter = fly(el, origin.current, overlay.event);
       if (enter) {
@@ -119,6 +125,7 @@ function App() {
           if (flight.current === enter) flight.current = undefined;
         });
         return () => {
+          enter.release();
           if (flight.current === enter) {
             enter.cancel();
             flight.current = undefined;
@@ -169,7 +176,6 @@ function App() {
         event,
         booking,
         details: () => {
-          audio.play("open");
           setOverlay({ kind: "details", event });
         },
         toggle: () => {
@@ -349,7 +355,7 @@ function App() {
         {...preferences}
         mine={mine}
         settings={() => {
-          audio.play("tap");
+          audio.play("switch");
           setOverlay({ kind: "settings" });
         }}
         active={overlay?.kind}
@@ -368,6 +374,18 @@ function App() {
       <footer className="wrap">
         <Brand />
         <span>MIT Academy of Engineering, Pune</span>
+        <span className="credit">
+          <svg viewBox="0 0 22 26" aria-hidden="true">
+            <path
+              d="M11 2H20L13 11H20L4 24L8 15H2Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+              fill="var(--yellow)"
+            />
+          </svg>
+          Made by <strong>Team BlitzHack</strong>
+        </span>
       </footer>
       <div
         role="status"

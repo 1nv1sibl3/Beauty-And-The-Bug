@@ -68,7 +68,7 @@ export const RecordArt = memo(function RecordArt() {
           />
         ))}
       </g>
-      <g transform="translate(243 174)">
+      <g data-subject="" className="record" transform="translate(243 174)">
         <circle cx="5" cy="8" r="160" fill="#311600" opacity=".21" />
         <circle
           r="160"
@@ -187,6 +187,7 @@ function Build() {
         </text>
       </g>
       <g
+        data-subject=""
         className="computer"
         transform="translate(334 109) rotate(11) scale(.92)"
         stroke="#141a40"
@@ -302,6 +303,7 @@ function Pixel() {
         </g>
       </g>
       <g
+        data-subject=""
         className="pointer"
         transform="translate(347 77) rotate(-8) scale(.86)"
         stroke="#1a132f"
@@ -358,7 +360,7 @@ function Mic() {
       >
         <path d="M418 64q14 19 6 38m9-54q24 31 10 61" />
       </g>
-      <g className="mic">
+      <g data-subject="" className="mic">
         <g
           transform="translate(340 96) rotate(22)"
           stroke="#1a1614"
@@ -416,6 +418,7 @@ function Kick() {
         </text>
       </g>
       <g
+        data-subject=""
         transform="translate(352 117) rotate(18) scale(.91)"
         stroke="#0a3428"
         strokeWidth="3"
@@ -451,7 +454,11 @@ function Flag() {
             THE FLAG
           </text>
         </g>
-        <g transform="translate(288 43) scale(9)">
+        <g
+          data-subject=""
+          fill="#c3ff37"
+          transform="translate(288 43) scale(9)"
+        >
           <path
             className="skull"
             fillRule="evenodd"
@@ -557,7 +564,7 @@ function Recruit() {
         ry="9"
         opacity=".23"
       />
-      <g className="drone">
+      <g data-subject="" className="drone">
         <g
           transform="translate(332 117) rotate(-11) scale(.96)"
           stroke="#102d34"

@@ -94,8 +94,15 @@ export function RegistrationForm({
       <div className="field">
         <label htmlFor={id}>{label}</label>
         {options ? (
-          <select {...shared} onChange={(e) => change(id, e.target.value)}>
-            <option value="">
+          <select
+            {...shared}
+            data-empty={!values[id]}
+            onChange={(e) => {
+              audio.play("tick");
+              change(id, e.target.value);
+            }}
+          >
+            <option value="" disabled>
               {id === "year" ? "Select year" : "Select a domain"}
             </option>
             {options.map((o) => (

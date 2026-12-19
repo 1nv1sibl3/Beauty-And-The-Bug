@@ -14,16 +14,13 @@ async function dismiss(page: Page, origin: string, interrupt = false) {
       Number(getComputedStyle(dialog, "::backdrop").opacity);
     const samples = [opacity()];
     dialog.querySelector<HTMLButtonElement>(".close")!.click();
-    const layer = dialog.querySelector(".spread");
-    const residue = layer ? Number(getComputedStyle(layer).opacity) : 0;
     while (dialog.open && samples.length < 180) {
       samples.push(opacity());
       await new Promise(requestAnimationFrame);
     }
-    return { samples, residue };
+    return samples;
   });
-  const { samples: frames, residue } = result;
-  if (!interrupt) expect(residue).toBe(0);
+  const frames = result;
   expect(frames.length).toBeGreaterThan(2);
   if (!interrupt) expect(frames[0]).toBe(1);
   for (let i = 1; i < frames.length; i++)
@@ -31,6 +28,7 @@ async function dismiss(page: Page, origin: string, interrupt = false) {
       frames[i - 1] + 0.002,
     );
   await expect(page.locator("dialog")).toBeHidden();
+  await expect(page.locator(".courier,.inTransit")).toHaveCount(0);
   await expect(page.locator(origin)).toBeFocused();
   expect(await page.evaluate(() => scrollY)).toBe(before);
 }
@@ -94,6 +92,53 @@ for (const width of [1366, 390]) {
           () => document.querySelectorAll(".flying,.leaving").length,
         ),
       ).toBe(0);
+    });
+    test("only the subject travels and meets its destination", async ({
+      page,
+    }) => {
+      const cards = page.locator(".featured,.card");
+      await expect(cards).toHaveCount(7);
+      for (const card of await cards.all()) {
+        await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+        const delta = await card.evaluate(async (el) => {
+          const rect = (node: Element) => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return [x, y, width, height];
+          };
+          const subject = (node: Element) =>
+            node.querySelector("[data-subject]")!;
+          const original = rect(el);
+          const trigger = el.querySelector<HTMLButtonElement>(".cover")!;
+          trigger.focus({ preventScroll: true });
+          trigger.click();
+          await new Promise(requestAnimationFrame);
+          const layer = document.querySelector(".courier")!;
+          const target = subject(document.querySelector("dialog .artSlot")!);
+          if (
+            !layer ||
+            [subject(el), target].some(
+              (node) => getComputedStyle(node).visibility !== "hidden",
+            )
+          )
+            throw Error("Expected a single moving illustration");
+          const animations = layer.getAnimations({ subtree: true });
+          for (const animation of animations) animation.finish();
+          const end = rect(subject(layer));
+          const destination = rect(target);
+          const now = rect(el);
+          return Math.max(
+            ...end.map((v, i) => Math.abs(v - destination[i])),
+            ...original.map((v, i) => Math.abs(v - now[i])),
+          );
+        });
+        expect(delta).toBeLessThan(1);
+        await expect(
+          page.locator("dialog .artSlot [data-subject]"),
+        ).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page.locator("dialog")).toBeHidden();
+        await expect(card.locator("[data-subject]")).toBeVisible();
+      }
     });
     test("native dialog holds focus, scroll and shade through forms, receipts, cancellations and drawer", async ({
       page,

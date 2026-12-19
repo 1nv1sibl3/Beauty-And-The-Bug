@@ -14,13 +14,13 @@ All events, seats and counts are samples. Dates are generated locally and saved 
 
 ## Motion and sound
 
-The ticket opens into a collection of interactive posters. Open Drone Club to see the flight path, or register for a concert to see your pass print. The confirmation effect plays once. Returning to My Events opens the saved pass immediately.
+Open an event to see its illustration travel from the poster to the details. Each of the seven posters has its own movement and sound. Register for a concert to see your pass print. The confirmation effect plays once. Returning to My Events opens the saved pass immediately.
 
 Open **Settings** for appearance, sound, volume, a preview and motion. Appearance and motion follow the system by default. Audio uses locally synthesised Web Audio cues at 24% volume and only starts after interaction. No microphone or recording permission is needed. Choose **Reduced** to skip the introduction, poster transitions and print effects. Native keyboard and browser zoom controls remain available.
 
 [Watch the walkthrough with sound](screenshots/Afterclass.mp4) · [Desktop settings](screenshots/settings.png) · [Mobile settings](screenshots/settings-mobile.png)
 
-[Phone layout](screenshots/mobile.png) · [Event details](screenshots/details.png) · [Registration](screenshots/registration.png) · [Personalised pass](screenshots/pass.png) · [Recruitment](screenshots/recruitment.png) · [Application form](screenshots/application.png) · [Confirmation](screenshots/confirmation.png) · [My Events](screenshots/saved.png) · [No results](screenshots/empty.png) · [Dark mode](screenshots/dark.png)
+[Phone layout](screenshots/mobile.png) · [Event details](screenshots/details.png) · [Registration](screenshots/registration.png) · [Personalised pass](screenshots/pass.png) · [Recruitment](screenshots/recruitment.png) · [Application form](screenshots/application.png) · [Domain picker](screenshots/domains.png) · [Confirmation](screenshots/confirmation.png) · [My Events](screenshots/saved.png) · [No results](screenshots/empty.png) · [Dark mode](screenshots/dark.png)
 
 ## Run locally
 

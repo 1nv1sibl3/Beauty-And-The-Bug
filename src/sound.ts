@@ -1,4 +1,6 @@
+import type { CampusEvent } from "./events";
 type Cue =
+  | CampusEvent["id"]
   | "tap"
   | "tick"
   | "switch"
@@ -11,91 +13,179 @@ type Cue =
   | "download"
   | "invalid";
 const rate = 44100;
-// Render short envelopes on demand. A filtered noise transient supplies the
-// paper texture and a pitched decay supplies the mechanical attack.
-function render(ctx: AudioContext, cue: Cue) {
-  const seconds = cue === "print" ? 1.1 : cue === "apply" ? 0.85 : 0.42;
-  const buffer = ctx.createBuffer(1, Math.ceil(rate * seconds), rate);
-  const samples = buffer.getChannelData(0);
-  function pulse(
+function render(cue: Cue) {
+  const buffer = new AudioBuffer({
+    numberOfChannels: 1,
+    length: Math.ceil(rate * (cue === "print" ? 1.08 : 0.63)),
+    sampleRate: rate,
+  });
+  const data = buffer.getChannelData(0);
+  function layer(
+    at: number,
     ms: number,
-    duration: number,
-    hz: number,
-    gain: number,
-    end = hz,
+    play: (t: number, i: number) => number,
   ) {
-    let phase = 0,
-      low = 0,
-      body = 0;
-    const start = Math.round((ms * rate) / 1000),
-      n = Math.round((duration * rate) / 1000);
-    for (let i = 0; i < n; i++) {
-      const t = i / n;
-      const envelope = Math.min(1, i / Math.min(170, n * 0.12)) * (1 - t) ** 3;
-      phase += (2 * Math.PI * (hz + (end - hz) * t)) / rate;
-      low += 0.22 * (Math.random() * 2 - 1 - low);
-      body += 0.055 * (low - body);
-      samples[start + i] +=
-        gain * envelope * (hz ? Math.sin(phase) : low - body);
-    }
+    const start = Math.round((at * rate) / 1000),
+      count = Math.floor((ms * rate) / 1000);
+    for (let i = 0; i < count; i++)
+      data[start + i] +=
+        play(i / count, i) * Math.min(1, i / 38, (count - i) / 50);
   }
-  function tap(at = 0, hz = 640) {
-    pulse(at, 38, hz, 0.21, hz * 0.42);
-    pulse(at, 23, 0, 0.29);
+  // Subtract two low-pass responses to shape the texture of an impact or drag.
+  function texture(
+    at: number,
+    ms: number,
+    level: number,
+    cut = 0.25,
+    drag = false,
+  ) {
+    let hi = 0,
+      lo = 0;
+    layer(at, ms, (t) => {
+      hi += cut * (Math.random() * 2 - 1 - hi);
+      lo += cut * 0.21 * (hi - lo);
+      return (
+        (hi - lo) * level * (drag ? Math.sin(Math.PI * t) ** 1.6 : (1 - t) ** 3)
+      );
+    });
   }
-  function chord(start: number, a: number, b: number) {
-    pulse(start, 215, a, 0.17);
-    pulse(start + 68, 285, b, 0.155);
-    pulse(start + 72, 186, b * 2, 0.026);
+  function body(
+    at: number,
+    ms: number,
+    level: number,
+    hz: number,
+    drop = 0.35,
+  ) {
+    let phase = 0;
+    layer(at, ms, (t) => {
+      phase += (2 * Math.PI * hz * (1 - t * drop)) / rate;
+      return (
+        level * (Math.sin(phase) + 0.19 * Math.sin(phase * 2.13)) * (1 - t) ** 4
+      );
+    });
+  }
+  function latch(at: number, gain = 1) {
+    texture(at, 16, 0.27 * gain, 0.45);
+    body(at, 36, 0.12 * gain, 485);
+    texture(at + 9, 20, 0.18 * gain, 0.29);
+  }
+  function paper(at: number, ms: number, gain: number) {
+    texture(at, ms, gain, 0.19, true);
+    texture(at + ms * 0.35, ms * 0.6, gain * 0.52, 0.38, true);
   }
   switch (cue) {
-    case "tap":
-      tap();
+    case "recruit": {
+      let phase = 0,
+        air = 0;
+      layer(0, 535, (t) => {
+        const speed = Math.sin(Math.PI * t) ** 0.65;
+        phase += (2 * Math.PI * (28 + 52 * speed)) / rate;
+        air += 0.145 * (Math.random() * 2 - 1 - air);
+        const blades = (0.5 + 0.5 * Math.sin(phase * 2)) ** 2;
+        return (
+          speed *
+          (air * (0.16 + 0.32 * blades) +
+            0.045 * Math.sin(phase * 2) +
+            0.019 * Math.sin(phase * 4.08))
+        );
+      });
       break;
-    case "tick":
-      tap(0, 960);
+    }
+    case "build":
+      latch(0, 0.9);
+      body(13, 150, 0.13, 126, 0.15);
+      texture(25, 240, 0.2, 0.09, true);
+      latch(345, 0.45);
       break;
-    case "switch":
-      tap(0, 550);
-      tap(32, 820);
+    case "pixel":
+      latch(0, 0.75);
+      texture(52, 22, 0.19, 0.52);
+      latch(270, 0.95);
       break;
-    case "save":
-      chord(0, 587, 880);
+    case "mic":
+      texture(0, 45, 0.23, 0.13);
+      body(15, 235, 0.12, 173, 0.06);
+      body(18, 180, 0.06, 345, 0.02);
+      paper(88, 135, 0.11);
       break;
-    case "remove":
-      pulse(0, 115, 587, 0.12);
-      pulse(48, 145, 440, 0.11);
+    case "kick":
+      texture(0, 82, 0.52, 0.28);
+      body(3, 178, 0.31, 138, 0.52);
+      body(18, 130, 0.09, 215);
+      texture(407, 55, 0.28, 0.16);
+      body(405, 116, 0.17, 116, 0.42);
+      break;
+    case "flag":
+      for (const [i, time] of [0, 27, 83, 262, 302, 321, 334].entries()) {
+        let held = 0;
+        layer(time, 27, (t, n) => {
+          if (n % (8 + i) === 0) held = Math.random() - 0.5;
+          return 0.15 * held * (1 - t) ** 3;
+        });
+      }
+      latch(356, 0.55);
+      break;
+    case "sound":
+      texture(0, 37, 0.19, 0.34);
+      body(3, 72, 0.12, 157);
+      texture(4, 404, 0.15, 0.28, true);
+      for (const at of [53, 92, 106, 180, 248, 297, 365])
+        texture(at, 7, 0.14, 0.65);
       break;
     case "open":
-      pulse(0, 176, 0, 0.36);
-      pulse(28, 120, 0, 0.22);
-      tap(44, 385);
+    case "sky":
+      paper(0, 135, 0.26);
       break;
     case "close":
-      pulse(0, 128, 0, 0.3);
-      tap(58, 298);
+      paper(0, 99, 0.17);
+      body(60, 55, 0.075, 238);
       break;
-    case "invalid":
-      pulse(0, 125, 293, 0.17, 245);
+    case "tick":
+      texture(0, 18, 0.145, 0.38);
+      body(0, 27, 0.053, 580);
+      break;
+    case "tap":
+      latch(0, 0.72);
+      break;
+    case "switch":
+      latch(0, 0.58);
+      latch(34, 0.84);
+      break;
+    case "save":
+      texture(0, 65, 0.13, 0.27, true);
+      latch(38);
+      body(42, 62, 0.1, 311);
+      break;
+    case "remove":
+      latch(0, 0.54);
+      paper(9, 78, 0.16);
       break;
     case "download":
-      tap();
-      chord(39, 659, 988);
+      paper(0, 110, 0.18);
+      latch(83, 0.84);
+      break;
+    case "invalid":
+      body(0, 89, 0.14, 186);
+      texture(0, 50, 0.21, 0.16);
       break;
     case "apply":
-      tap();
-      pulse(90, 248, 0, 0.3);
-      tap(376, 380);
-      chord(405, 440, 659);
+      paper(0, 250, 0.18);
+      texture(363, 85, 0.42, 0.24);
+      body(368, 108, 0.24, 129);
+      latch(400, 0.46);
       break;
     case "print":
-      tap();
-      pulse(138, 370, 0, 0.21);
-      for (let i = 0; i < 8; i++)
-        pulse(153 + 36 * i, 51, 340 + 12 * i, 0.064, 168);
-      pulse(490, 144, 0, 0.38);
-      tap(636, 315);
-      chord(654, 587, 880);
+      latch(0, 0.58);
+      paper(141, 388, 0.24);
+      for (let i = 0; i < 8; i++) {
+        texture(175 + i * 36, 27, 0.11, 0.23);
+        body(174 + i * 36, 39, 0.049, 262, 0.12);
+      }
+      texture(503, 128, 0.27, 0.31);
+      body(640, 82, 0.12, 188);
+      body(681, 380, 0.103, 784, 0);
+      body(720, 333, 0.06, 1175, 0);
+      break;
   }
   return buffer;
 }
@@ -107,6 +197,40 @@ class Effects {
   private sounds = new Map<Cue, AudioBuffer>();
   private voice?: { source: AudioBufferSourceNode; gain: GainNode };
   private volume = 0;
+  private current?: Cue;
+  // Prepare one illustration's samples per idle period. This never starts
+  // playback or opens an audio device. A click can still render on demand.
+  prepare(cues: Cue[]) {
+    if (
+      typeof requestIdleCallback !== "function" ||
+      !window.AudioContext ||
+      !window.AudioBuffer
+    )
+      return;
+    let handle = 0;
+    const next = () => {
+      if (!this.volume || document.hidden || !cues.length) return;
+      handle = requestIdleCallback(() => {
+        const cue = cues.pop()!;
+        if (!this.sounds.has(cue)) {
+          try {
+            this.sounds.set(cue, render(cue));
+          } catch {
+            return;
+          }
+        }
+        next();
+      });
+    };
+    next();
+    return () => cancelIdleCallback(handle);
+  }
+  cancel(cue: Cue) {
+    if (this.current === cue && this.voice) {
+      this.stop();
+      this.sleepTimer = setTimeout(() => this.idle(), 350);
+    }
+  }
   configure({ muted, volume }: { muted: boolean; volume: number }) {
     this.volume = muted ? 0 : volume / 100;
     if (!this.volume) this.pause();
@@ -166,7 +290,7 @@ class Effects {
       this.stop();
       const source = ctx.createBufferSource(),
         gain = ctx.createGain();
-      const buffer = this.sounds.get(cue) ?? render(ctx, cue);
+      const buffer = this.sounds.get(cue) ?? render(cue);
       this.sounds.set(cue, buffer);
       source.buffer = buffer;
       gain.gain.value = this.volume;
@@ -179,6 +303,7 @@ class Effects {
           this.sleepTimer = setTimeout(() => this.idle(), 2200);
         }
       };
+      this.current = cue;
       this.voice = { source, gain };
       source.start();
     } catch {

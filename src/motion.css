@@ -115,7 +115,7 @@ dialog.drawer[open].leaving {
 dialog.leaving::backdrop {
   animation: backdropOut 160ms ease-in both;
 }
-dialog:not([data-entry]) .panel > :not(.close, form[inert], .paper, .spread) {
+dialog:not([data-entry]) .panel > :not(.close, form[inert]) {
   animation: step 0.17s var(--settle);
 }
 @media (hover: hover) {
@@ -399,78 +399,85 @@ dialog:not([data-entry]) .panel > :not(.close, form[inert], .paper, .spread) {
     aspect-ratio: 3.5;
   }
 }
-.spread,
-.paper {
-  display: none;
-  pointer-events: none;
-}
+
 dialog.flying[open],
 dialog[open][data-arrived]:not(.leaving) {
   animation: none;
 }
 dialog.flying[open] {
-  background: transparent;
   overflow: visible;
-}
-dialog.flying .scrollArea,
-dialog.flying .sticky {
-  animation: none;
+  background: transparent;
 }
 .flying .panel {
-  isolation: isolate;
-}
-.flying .scrollArea {
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
-}
-.flying .sheetBody {
-  min-height: 0;
-  overflow: clip;
-}
-.flying .artSlot {
-  flex: none;
-}
-.flying .artSlot .poster {
-  z-index: 2;
-  pointer-events: none;
-  border-radius: 16px 16px 0 0;
-}
-.flying .spread {
-  position: fixed;
-  z-index: 2;
-  pointer-events: none;
-}
-.flying .paper {
-  display: block;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
   background: var(--surface);
-  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
 }
-.flying .spread {
-  opacity: 0;
-  display: block;
-  z-index: 1;
-  border-radius: 16px;
+.flying .scrollArea,
+.flying .sticky {
+  animation: none;
 }
-.flying .spread.sound,
-.flying .spread.mic {
-  border-radius: 50%;
+.flying:not(.leaving)::backdrop {
+  animation-duration: 340ms;
 }
-.flying .spread.sound {
-  background: repeating-radial-gradient(
-    circle,
-    #0b0a08 0 4px,
-    #232323 4px 4.5px
-  ) !important;
+.inTransit [data-subject],
+.inTransit .shadow,
+.flying .artSlot [data-subject] {
+  visibility: hidden;
 }
-.flying .poster:has(.vinyl) {
+.courier {
+  position: fixed;
   overflow: visible;
+  pointer-events: none;
+  z-index: 8;
+  transform-origin: center;
 }
-.flying .poster:has(.vinyl):after {
-  display: none;
+.courier .prop {
+  animation: rotor 0.53s linear both;
+}
+@keyframes rotor {
+  0%,
+  20%,
+  34%,
+  44%,
+  52%,
+  60%,
+  69%,
+  82%,
+  100% {
+    scale: 1 1;
+  }
+  11%,
+  28%,
+  39%,
+  48%,
+  56%,
+  64%,
+  75%,
+  90% {
+    scale: 0.13 1;
+  }
+}
+.courier .eyes {
+  animation: blink 0.21s 0.29s;
+}
+.courier .monitor {
+  animation: power 0.44s;
+}
+@keyframes power {
+  40% {
+    fill: #23559a;
+  }
+}
+.flying .poster .echo {
+  animation: echo 0.36s 0.22s;
+}
+.flying .poster .handle {
+  animation: shine 0.36s 0.13s;
+}
+.flying:has(.pointer) .panel {
+  outline: 2px solid #ac7fff;
+  outline-offset: 3px;
 }
 @media (min-width: 651px) {
   .details .poster:has(.drone) {
@@ -484,76 +491,14 @@ dialog.flying .sticky {
     display: none;
   }
 }
-.flying .spread.recruit {
-  background-image:
-    linear-gradient(#9afedd35 1px, transparent 1px),
-    linear-gradient(90deg, #9afedd35 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-.flying .spread.kick {
-  background-image: repeating-linear-gradient(
-    -30deg,
-    transparent 0 40px,
-    #71d650 40px 80px
-  );
-}
-.flying .spread.flag {
-  background-image: repeating-conic-gradient(
-    #b3ff3b18 0% 25%,
-    transparent 25% 50%
-  );
-  background-size: 24px 24px;
-}
-.flying .spread.mic {
-  background-image: repeating-radial-gradient(
-    circle,
-    transparent 0 12px,
-    #ffcd9866 12px 15px
-  );
-}
-.flying .spread.build {
-  background-image: linear-gradient(135deg, #244cff, #121e90);
-}
-.flying .spread.pixel {
-  border: 4px solid #5836cc;
-}
-.flying .poster:has(.drone),
-.flying .poster:has(.drone) svg {
-  overflow: visible;
-}
-.flying .poster .prop {
-  animation: prop 0.115s 5;
-}
-.flying .poster .flightLine {
-  animation: route 0.5s;
-}
-.flying .poster .echo {
-  animation: echo 0.46s;
-}
-.flying .poster .eyes {
-  animation: blink 0.45s;
-}
-.flying .poster .scan {
-  animation: scan 0.45s steps(3);
-}
-.flying .poster .handle {
-  animation: shine 0.48s;
-}
-.flying .poster .pitch {
-  animation: feed 0.45s var(--settle);
-}
-
 dialog[data-travelling].leaving[open] {
   animation: none;
 }
 dialog[data-travelling].leaving::backdrop {
-  animation-duration: 225ms;
+  animation-duration: 270ms;
 }
 dialog[data-travelling]:not(.flying) {
   opacity: 0;
-}
-.flying .panel {
-  border-radius: inherit;
 }
 
 dialog.confirm .panel > form[inert] {
