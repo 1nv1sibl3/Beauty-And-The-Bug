@@ -2298,10 +2298,15 @@ dialog.settings {
   white-space: nowrap;
   gap: 0.26em;
 }
-.credit strong {
+.credit a {
   font: 800 1.05em Bricolage;
   letter-spacing: -0.025em;
   color: var(--ink);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.credit a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
 }
 .credit svg {
   width: 17px;

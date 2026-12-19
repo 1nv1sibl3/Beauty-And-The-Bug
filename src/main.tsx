@@ -432,7 +432,10 @@ function App() {
               fill="var(--yellow)"
             />
           </svg>
-          Made by <strong>Team BlitzHack</strong>
+          Made by{" "}
+          <a href="https://blitzhack.in" target="_blank" rel="noopener noreferrer">
+            Team BlitzHack
+          </a>
         </span>
       </footer>
       <VolumeTip
