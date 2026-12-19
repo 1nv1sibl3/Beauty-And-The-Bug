@@ -1,0 +1,363 @@
+/* One entrance for the persistent layout. Switching filters never restarts it. */
+@media (prefers-reduced-motion: no-preference) {
+  .app {
+    --settle: cubic-bezier(0.19, 0.76, 0.24, 1);
+    transition:
+      background-color 0.17s,
+      color 0.17s;
+  }
+  .nav {
+    animation: settle 0.18s var(--settle);
+  }
+  .nav .brand img {
+    animation: turn 0.32s var(--settle);
+  }
+  .featured {
+    animation: settle 0.29s 0.04s var(--settle) backwards;
+  }
+  .featured h1 span {
+    display: block;
+    animation: headline 0.32s 0.06s var(--settle) backwards;
+  }
+  .featured .platter {
+    animation: spin 0.59s 0.06s var(--settle) backwards;
+  }
+  .featured .disc {
+    transition: transform 0.78s var(--settle);
+  }
+  .featured .waves path {
+    animation: draw 0.45s 0.09s var(--settle) backwards;
+  }
+  .featured .waves,
+  .featured .note,
+  .featured .stars {
+    transition: translate 0.45s var(--settle);
+  }
+  .featured .stars,
+  .card .sparkle,
+  .card .eyes,
+  .card .ball,
+  .card .echo,
+  .card .prop,
+  .card .shadow,
+  .card .mic,
+  .card .handle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .featured .stars {
+    animation: stamp 0.33s 0.17s var(--settle) backwards;
+  }
+  .featured .stub,
+  .featureInfo .actions {
+    animation: settle 0.25s 0.12s var(--settle) backwards;
+  }
+  .tools {
+    animation: settle 0.22s 0.15s var(--settle) backwards;
+  }
+  .grid {
+    animation: settle 0.26s 0.19s var(--settle) backwards;
+  }
+  .card {
+    transition:
+      opacity 0.16s,
+      transform 0.18s var(--settle);
+  }
+  @starting-style {
+    .card {
+      opacity: 0.78;
+      transform: translateY(3px);
+    }
+  }
+  .save[aria-pressed="true"] svg,
+  .secondary[aria-pressed="true"] svg,
+  .theme svg,
+  .search button svg {
+    animation: stamp 0.18s var(--settle);
+  }
+  dialog[open] {
+    animation: openSheet 0.22s var(--settle);
+  }
+  dialog::backdrop {
+    animation: fade 0.18s;
+  }
+  dialog.drawer[open] {
+    animation: slide 0.26s var(--settle);
+  }
+  dialog[open].leaving {
+    animation: dismiss 0.15s ease-in forwards;
+    pointer-events: none;
+  }
+  dialog.drawer[open].leaving {
+    animation: slideOut 0.18s ease-in forwards;
+  }
+  dialog.leaving::backdrop {
+    animation: fade 0.15s reverse forwards;
+  }
+  .panel {
+    animation: step 0.17s var(--settle);
+  }
+  .confirm .ticketPass {
+    animation: printTicket 0.48s var(--settle) both;
+  }
+  .confirm .passStub {
+    animation: tear 0.24s 0.29s var(--settle) backwards;
+  }
+  .confirm .attendee {
+    animation: fade 0.2s 0.26s backwards;
+  }
+  .confirm .registered svg {
+    animation: stamp 0.21s 0.39s var(--settle) backwards;
+  }
+  @media (hover: hover) {
+    .featured:hover .disc {
+      transform: rotate(50deg);
+    }
+    .featured:hover .waves {
+      translate: 0 -5px;
+    }
+    .featured:hover .stars {
+      translate: -3px 3px;
+    }
+    .featured:hover .note {
+      translate: 2px -5px;
+    }
+    .card:hover {
+      .eyes {
+        animation: blink 0.36s;
+      }
+      .sparkle {
+        animation: shine 0.5s;
+      }
+      .pointer {
+        translate: -7px -5px;
+      }
+      .handle {
+        scale: 1.32;
+      }
+      .mic {
+        rotate: -5deg;
+      }
+      .echo {
+        animation: echo 0.48s;
+      }
+      .ball {
+        transform: rotate(32deg);
+      }
+      .pitch {
+        translate: 6px 0;
+      }
+      .skull {
+        animation: offsetPixel 0.28s steps(2);
+      }
+      .scan {
+        animation: scan 0.34s steps(3);
+      }
+      .drone {
+        translate: 0 -7px;
+      }
+      .prop {
+        animation: prop 0.16s 3;
+      }
+      .shadow {
+        scale: 0.8;
+      }
+    }
+  }
+  .featured:focus-within .disc {
+    transform: rotate(50deg);
+  }
+  /* Only full-size discovery posters respond. The printed and saved versions are still. */
+  .card:has(:focus-visible) {
+    .eyes {
+      animation: blink 0.36s;
+    }
+    .sparkle {
+      animation: shine 0.5s;
+    }
+    .pointer {
+      translate: -7px -5px;
+    }
+    .handle {
+      scale: 1.32;
+    }
+    .mic {
+      rotate: -5deg;
+    }
+    .echo {
+      animation: echo 0.48s;
+    }
+    .ball {
+      transform: rotate(32deg);
+    }
+    .pitch {
+      translate: 6px 0;
+    }
+    .skull {
+      animation: offsetPixel 0.28s steps(2);
+    }
+    .scan {
+      animation: scan 0.34s steps(3);
+    }
+    .drone {
+      translate: 0 -7px;
+    }
+    .prop {
+      animation: prop 0.16s 3;
+    }
+    .shadow {
+      scale: 0.8;
+    }
+  }
+  .card .pointer,
+  .card .drone,
+  .card .shadow,
+  .card .pitch,
+  .card .mic,
+  .card .handle {
+    transition:
+      translate 0.38s var(--settle),
+      scale 0.38s var(--settle),
+      rotate 0.38s var(--settle);
+  }
+  .card .ball {
+    transition: transform 0.65s var(--settle);
+  }
+  @keyframes settle {
+    from {
+      opacity: 0.35;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes turn {
+    from {
+      transform: rotate(-62deg);
+    }
+  }
+  @keyframes headline {
+    from {
+      clip-path: inset(0 0 74%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes spin {
+    from {
+      transform: rotate(-82deg);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0.25;
+      transform: scale(0.55);
+    }
+    70% {
+      transform: scale(1.09);
+    }
+  }
+  @keyframes openSheet {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.99);
+    }
+  }
+  @keyframes step {
+    from {
+      opacity: 0.6;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dismiss {
+    to {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes slideOut {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes printTicket {
+    from {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.98);
+    }
+    70% {
+      transform: translateY(2px);
+    }
+  }
+  @keyframes tear {
+    from {
+      opacity: 0;
+      transform: perspective(450px) rotateX(-50deg);
+      transform-origin: top;
+    }
+  }
+  @keyframes blink {
+    35%,
+    53% {
+      transform: scaleY(0.09);
+    }
+  }
+  @keyframes shine {
+    48% {
+      transform: scale(1.25) rotate(16deg);
+    }
+  }
+  @keyframes echo {
+    from {
+      opacity: 0;
+      transform: translateX(-8px) scale(0.85);
+    }
+    45% {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(6px) scale(1.08);
+    }
+  }
+  @keyframes offsetPixel {
+    30% {
+      translate: -0.45px 0;
+    }
+    60% {
+      translate: 0.3px 0;
+    }
+  }
+  @keyframes scan {
+    38% {
+      translate: 9px 3px;
+    }
+    62% {
+      translate: -4px 0;
+    }
+  }
+  @keyframes prop {
+    50% {
+      transform: scaleX(0.18);
+    }
+  }
+}

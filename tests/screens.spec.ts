@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 for (const [width, height] of [
   [1440, 900],
+  [1366, 768],
+  [360, 740],
+  [375, 812],
+  [1200, 800],
   [390, 844],
   [768, 1024],
   [320, 650],
@@ -17,6 +21,11 @@ for (const [width, height] of [
       await expect(page.getByText("What’s happening")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await page.emulateMedia({ reducedMotion: "reduce" });
+      if (width === 1440 || width === 1366) {
+        const rows = page.locator("article .when");
+        for (let i = 0; i < 3; i++)
+          await expect(rows.nth(i)).toBeInViewport({ ratio: 1 });
+      }
       await page.screenshot({
         path: ".preview/" + width + ".png",
         fullPage: width === 1440,

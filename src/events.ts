@@ -4,8 +4,24 @@ export const categories = [
   "Design",
   "Cultural",
   "Sports",
+  "Recruitment",
 ] as const;
 export type Category = (typeof categories)[number];
+export const domains = [
+  "AI and Computer Vision",
+  "Embedded Systems",
+  "Mechanical Design",
+  "Flight Operations",
+  "Media and Management",
+] as const;
+export type Domain = (typeof domains)[number];
+export const years = [
+  "First year",
+  "Second year",
+  "Third year",
+  "Fourth year",
+  "Postgraduate",
+] as const;
 const lineup = [
   {
     id: "sound",
@@ -57,6 +73,23 @@ const lineup = [
     color: "#c1a4fa",
     description:
       "Redesign a campus app screen against the clock in Figma. Enter solo or pair up at the studio. Bring your laptop and stay for live critiques from the design team.",
+  },
+  {
+    id: "recruit",
+    title: "Drone Club Recruitment",
+    club: "MITAOE Drone Club",
+    category: "Tech",
+    topic: "Drone Club recruitment",
+    venue: "Innovation Centre",
+    offset: 6,
+    time: "9:30 AM",
+    duration: "90 min",
+    registered: 32,
+    interested: 64,
+    color: "#075054",
+    domains,
+    description:
+      "We build and fly quadcopters at MITAOE. Learn to wire a flight controller, train a vision model or plan a test flight alongside student mentors.",
   },
   {
     id: "mic",
@@ -128,7 +161,26 @@ const lineup = [
   },
 ] as const;
 export type CampusEvent = (typeof lineup)[number] & { date: Date };
-export type Booking = { interested?: boolean; pass?: string };
+export type Booking = {
+  day?: number;
+  interested?: boolean;
+  pass?: string;
+  attendee?: string;
+  application?: { ref: string; domain: Domain; year: string };
+};
+export const completed = (b: Booking) => !!(b.pass || b.application);
+export const count = (event: CampusEvent, b: Booking) =>
+  event.registered + Number(completed(b));
+export function reference(prefix: string) {
+  const bytes = crypto.getRandomValues(new Uint8Array(5));
+  return (
+    prefix +
+    "-" +
+    Array.from(bytes, (n) => n.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase()
+  );
+}
 export type Saved = Record<string, Booking>;
 export function read(key: string) {
   try {
@@ -149,15 +201,17 @@ export function write(key: string, value: string) {
 export function getEvents(): CampusEvent[] {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return lineup.map((event) => {
-    const date = new Date(Number(read("date." + event.id)));
-    if (!Number.isFinite(date.getTime()) || date < today) {
-      date.setTime(today.getTime());
-      date.setDate(date.getDate() + event.offset);
-      write("date." + event.id, String(date.getTime()));
-    }
-    return { ...event, date };
-  });
+  return lineup
+    .filter((event) => event.id !== "sky" || read("date.sky") !== null)
+    .map((event) => {
+      const date = new Date(Number(read("date." + event.id)));
+      if (!Number.isFinite(date.getTime()) || date < today) {
+        date.setTime(today.getTime());
+        date.setDate(date.getDate() + event.offset);
+        write("date." + event.id, String(date.getTime()));
+      }
+      return { ...event, date };
+    });
 }
 export function getSaved(events: CampusEvent[]): Saved {
   try {
@@ -171,13 +225,27 @@ export function getSaved(events: CampusEvent[]): Saved {
     return {};
   }
 }
-export const day = (event: CampusEvent) =>
-  event.date.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+export const day = (event: CampusEvent) => dateFormat.format(event.date);
+export const shortDate = (date: Date) => dateFormat.format(date);
+export function deadline(event: CampusEvent) {
+  const due = new Date(event.date);
+  due.setDate(due.getDate() - 3);
+  due.setHours(23, 59, 59, 999);
+  return due;
+}
 export function matches(event: CampusEvent, category: Category, term: string) {
+  const recruit = event.id === "recruit";
+  if (
+    category !== "All" &&
+    category !== event.category &&
+    !(category === "Recruitment" && recruit)
+  )
+    return false;
   const fields = [
     event.title,
     event.category,
@@ -187,13 +255,21 @@ export function matches(event: CampusEvent, category: Category, term: string) {
     day(event),
     event.time,
   ];
+  if (recruit)
+    fields.push(
+      ...event.domains,
+      "apply application recruitment orientation club hiring",
+      shortDate(deadline(event)),
+    );
   const normalize = (s: string) =>
     s
       .toLowerCase()
       .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-  return (
-    (category === "All" || category === event.category) &&
-    normalize(fields.join(" ")).includes(normalize(term.trim()))
-  );
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/&/g, "and");
+  return normalize(fields.join(" ")).includes(normalize(term.trim()));
 }
+// Keep the former drone demo available to holders of existing passes only.
+export const events = getEvents();
+export const featured = events[0];
+export const cards = events.filter((e) => e.id !== "sound" && e.id !== "sky");
